@@ -12,14 +12,17 @@ export class SurveyFillComponent {
   validationIssues: {label:string;target:string}[] = [];
   focusIssue(event: Event, target: string): void {
     event.preventDefault();
-    const field = this.element.nativeElement.querySelector<HTMLElement>('#'+CSS.escape(target));
+    const field = this.element.nativeElement.querySelector('#'+CSS.escape(target)) as HTMLElement | null;
     field?.focus(); field?.scrollIntoView({block:'center',behavior:'auto'});
   }
   private focusValidation(form: NgForm): void {
     const fields = [['respondentName','姓名','respondent-name'],['respondentPhone','手機','respondent-phone'],['respondentEmail','電子郵件','respondent-email'],['respondentAge','年齡','respondent-age']];
     this.validationIssues = fields.filter(([name])=>form.controls[name]?.invalid).map(([,label,target])=>({label,target}));
     for(const q of this.survey?.questions??[])if(q.required&&this.missing(q.id))this.validationIssues.push({label:q.title,target:'answer-'+q.id});
-    afterNextRender(()=>this.element.nativeElement.querySelector<HTMLElement>('#fill-error-summary')?.focus(),{injector:this.injector});
+    afterNextRender(()=>{
+      const summary = this.element.nativeElement.querySelector('#fill-error-summary') as HTMLElement | null;
+      summary?.focus();
+    },{injector:this.injector});
   }
   readonly store = inject(SurveyStore); readonly ui = inject(Feedback); private readonly router = inject(Router); private readonly route = inject(ActivatedRoute);
   surveyId = 0; respondent: Respondent = emptyRespondent(); answers: Answers = {}; error = ''; notice = ''; attempted = false; loadedVersion = '';

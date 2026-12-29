@@ -2,13 +2,13 @@
 name: 問卷平台
 description: 繁體中文問卷設計、填答與作答管理工具
 colors:
-  primary: "#6752b8"
-  primary-hover: "#513d95"
-  background: "#fafaf9"
-  surface: "#ffffff"
-  text: "#262626"
-  secondary: "#666660"
-  border: "#e4e4df"
+  primary: "#9b3f2d"
+  primary-hover: "#783020"
+  background: "#f5f0e7"
+  surface: "#fffdf8"
+  text: "#20201d"
+  secondary: "#68625b"
+  border: "#d5ccbf"
 typography:
   body:
     fontFamily: "Survey TC, Microsoft JhengHei, PingFang TC, sans-serif"
@@ -16,12 +16,13 @@ typography:
     fontWeight: 400
     lineHeight: 1.65
   heading:
-    fontSize: "28px"
-    fontWeight: 700
-    lineHeight: 1.5
+    fontFamily: "Noto Serif TC, PMingLiU, Songti TC, serif"
+    fontSize: "48px"
+    fontWeight: 400
+    lineHeight: 1.35
 rounded:
-  control: "8px"
-  card: "12px"
+  control: "2px"
+  card: "0px"
 spacing:
   small: "8px"
   medium: "16px"
@@ -31,15 +32,15 @@ spacing:
 
 ## Overview
 
-使用者在此完成問卷管理與填答，屬於工具型操作介面。性格為清楚、穩定、帶一點溫度。沿用已確認的 unslop 方向，以問卷內容與真實統計為主角。保留「問卷平台」名稱、勾選標記及題目順序。
+使用者在此完成問卷管理與填答，屬於工具型操作介面。使用者已選定編輯排版風格：米白／黑／磚紅、大標題與分隔線、有雜誌感。以最新選擇取代先前中性紫色方向，以問卷內容與真實統計為主角。保留「問卷平台」名稱、勾選標記及題目順序。
 
 ## Colors
 
-中性表面及三層文字角色；紫色只用於主要操作、選取及圖表重點。綠／黃／紅只表達狀態。禁止裝飾漸層、發光及大面積彩色底。圖表依真實資料強調主要選項，不改動數值。
+中性表面及三層文字角色；磚紅只用於主要操作、選取及圖表重點。綠／黃／紅只表達狀態。禁止裝飾漸層、發光及大面積彩色底。圖表依真實資料強調主要選項，不改動數值。
 
 ## Typography
 
-根節點使用 `lang="zh-Hant"`，中文採 `line-break: strict`。使用本機正常／粗體繁體中文字面，不假稱已載入不存在的字型。不使用斜體、廣泛字距或標語式標題。統計數字不補零，編號及題號可以保留識別格式。
+根節點使用 `lang="zh-Hant"`，中文採 `line-break: strict`。使用本機正常／粗體繁體中文字面，不假稱已載入不存在的字型。標題採繁體中文明體／宋體系統字型，桌面 48px、手機 32px；內文維持可讀的繁體中文黑體。不使用斜體、廣泛字距或標語式標題。統計數字不補零，編號及題號可以保留識別格式。
 
 ## Layout
 
@@ -51,7 +52,7 @@ spacing:
 
 ## Shapes
 
-控制項圓角 8px、卡片 12px，保留既有語意 SVG，線條一致。可操作觸控目標維持約 40–48px，不能為了壓縮版面而縮成難點選的文字。
+控制項圓角 2px、卡片直角，保留既有語意 SVG，線條一致。可操作觸控目標維持約 40–48px，不能為了壓縮版面而縮成難點選的文字。
 
 ## Components
 

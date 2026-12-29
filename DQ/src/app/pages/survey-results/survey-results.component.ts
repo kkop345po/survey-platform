@@ -40,7 +40,7 @@ export class SurveyResultsComponent {
     if (!question) return this.colors[index % this.colors.length];
     const counts = question.options.map(o => this.count(question,o.id));
     const leading = counts.indexOf(Math.max(...counts));
-    if (index === leading) return '#6752b8';
+    if (index === leading) return 'var(--teal)';
     const neutral = ['#7a8584','#a3aaa7','#c0c6c1','#d7dbd6','#596663','#89928d'];
     return neutral[index % neutral.length];
   }
