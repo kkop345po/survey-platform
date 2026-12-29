@@ -1,4 +1,3 @@
-import { MetricIconComponent } from '../../shared/metric-icon';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -6,7 +5,7 @@ import { SurveyStore } from '../../core/survey-store';
 import { Question, resultsAvailable, statusOf } from '../../core/models';
 import { AdminTabsComponent, Feedback } from '../../shared/ui';
 import { statisticsCsv } from '../../core/statistics-export';
-@Component({ selector: 'app-survey-results', imports: [MetricIconComponent, RouterLink, AdminTabsComponent], templateUrl: './survey-results.component.html', styles: [`
+@Component({ selector: 'app-survey-results', imports: [RouterLink, AdminTabsComponent], templateUrl: './survey-results.component.html', styles: [`
   .segment-control { flex-shrink: 0; }
   .segment-control button { white-space: nowrap; }
   @media (max-width: 600px) {
@@ -37,9 +36,16 @@ export class SurveyResultsComponent {
   answered(q: Question): number { if (this.store.isServer) return this.store.statistics(this.id)?.questions.find(item => String(item.questionId) === q.id)?.answeredCount ?? 0; return this.responses.filter(r => !!r.answers[q.id]?.trim()).length; }
   count(q: Question, option: string): number { if (this.store.isServer) return this.store.statistics(this.id)?.questions.find(item => String(item.questionId) === q.id)?.options.find(item => String(item.optionId) === option)?.selectCount ?? 0; return this.responses.filter(r => r.answers[q.id]?.split(';').includes(option)).length; }
   percent(q: Question, option: string): number { return this.answered(q) ? Math.round(this.count(q,option) / this.answered(q) * 1000) / 10 : 0; }
-  color(index: number): string { return this.colors[index % this.colors.length]; }
+  color(index: number, question?: Question): string {
+    if (!question) return this.colors[index % this.colors.length];
+    const counts = question.options.map(o => this.count(question,o.id));
+    const leading = counts.indexOf(Math.max(...counts));
+    if (index === leading) return '#6752b8';
+    const neutral = ['#7a8584','#a3aaa7','#c0c6c1','#d7dbd6','#596663','#89928d'];
+    return neutral[index % neutral.length];
+  }
   gradient(q: Question): string {
-    let start = 0; const stops = q.options.map((o,i) => { const end = start + this.count(q,o.id) / this.answered(q) * 100; const stop = `${this.color(i)} ${start}% ${end}%`; start = end; return stop; });
+    let start = 0; const stops = q.options.map((o,i) => { const end = start + this.count(q,o.id) / this.answered(q) * 100; const stop = `${this.color(i,q)} ${start}% ${end}%`; start = end; return stop; });
     return this.answered(q) ? `conic-gradient(${stops.join(',')})` : '#e8eee4';
   }
   texts(q: Question): string[] { if (this.store.isServer) return this.store.statistics(this.id)?.questions.find(item => String(item.questionId) === q.id)?.textAnswers ?? []; return this.responses.map(r => r.answers[q.id]).filter(v => typeof v === 'string' && !!v.trim()); }

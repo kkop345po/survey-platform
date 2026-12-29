@@ -25,7 +25,7 @@ try{
    const padding=await page.locator('.container').evaluate(el=>getComputedStyle(el).paddingLeft);
    check(padding===(width<=600?'16px':width<=1023?'24px':'32px'),`${width}px ${name} shared page gutter`);
    if(name==='home'||name==='admin'){
-    check(await page.locator('.metrics').evaluate((el,mobile)=>getComputedStyle(el).gridTemplateColumns.split(' ').length===(mobile?1:3),width<=600),`${width}px ${name} metric grid adapts`);
+    check(await page.locator('.metrics').evaluate((el,mobile)=>getComputedStyle(el).gridTemplateColumns.split(' ').length===3,width<=600),`${width}px ${name} metric grid adapts`);
     const aligned=await page.evaluate(()=>{
      const h=document.querySelector('.header-inner'),c=document.querySelector('.container');
      return Math.abs(h.getBoundingClientRect().left+parseFloat(getComputedStyle(h).paddingLeft)-c.getBoundingClientRect().left-parseFloat(getComputedStyle(c).paddingLeft))<1;

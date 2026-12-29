@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { HistoryRow, MemberSession } from '../../core/member-session';
 import { PaginationComponent } from '../../shared/ui';
 @Component({selector:'app-member-history',imports:[FormsModule,RouterLink,PaginationComponent],template:`
-<div class="container"><div class="page-heading"><div><span class="eyebrow">你的回答，留在這裡</span><h1>我的填寫紀錄</h1><p class="lead">只顯示你登入後送出的問卷，答案可隨時回顧。</p></div><a class="button secondary" routerLink="/">前往填寫問卷</a></div>
+<div class="container"><div class="page-heading"><div><h1>我的填寫紀錄</h1><p class="lead">只顯示你登入後送出的問卷，答案可隨時回顧。</p></div><a class="button secondary" routerLink="/">前往填寫問卷</a></div>
 <section class="card search-card"><label><span class="field-label">搜尋問卷名稱</span><input type="search" aria-label="搜尋我的填寫紀錄" maxlength="120" [(ngModel)]="keyword" (ngModelChange)="search()" placeholder="輸入問卷名稱…"></label></section>
 @if(error){<p class="alert" role="alert">{{error}} <button class="text-link" (click)="load()">重試載入</button></p>}
 <section class="card table-card"><div class="table-toolbar"><h2>填寫紀錄 / {{total}}</h2><select aria-label="每頁筆數" [(ngModel)]="size" (ngModelChange)="change(1)"><option [ngValue]="5">每頁 5 筆</option><option [ngValue]="10">每頁 10 筆</option><option [ngValue]="20">每頁 20 筆</option></select></div>

@@ -17,7 +17,7 @@ async function db() { return page.evaluate(() => JSON.parse(localStorage.getItem
 async function goto(path) { await page.goto(`${base}${path}`); }
 async function snapshot(name) { await page.screenshot({ path: `${output}/${name}.png`, fullPage: true }); }
 try {
-  await goto('/'); await page.getByRole('heading', { name: '每一份想法，都值得被聽見。' }).waitFor();
+  await goto('/'); await page.getByRole('heading', { name: '問卷探索' }).waitFor();
   assert(await page.locator('tbody tr').count() === 3, 'public list excludes unpublished drafts');
   await page.locator('#survey-name').fill('課程'); await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 1); assert(true, 'instant keyword search');
   await page.locator('#survey-name').fill('不存在'); await page.getByRole('heading', { name: '沒有找到符合的問卷' }).waitFor(); assert(true, 'search empty state');
@@ -33,7 +33,7 @@ try {
   await goto('/surveys/4/fill'); await page.getByRole('heading', { name: '找不到問卷' }).waitFor(); assert(true, 'unpublished fill URL hidden');
   await goto('/surveys/2/confirm'); await page.getByRole('heading', { name: '暫時無法確認作答' }).waitFor(); assert(true, 'confirmation without session is blocked');
   await goto('/surveys/3/results'); await page.getByRole('heading', { name: '統計尚未開放' }).waitFor(); assert(true, 'upcoming results blocked');
-  await goto('/admin'); await page.getByRole('heading', { name: '讓好的提問，從這裡開始。' }).waitFor(); assert(await page.locator('tbody tr').count() === 4, 'admin lists published and unpublished');
+  await goto('/admin'); await page.getByRole('heading', { name: '問卷管理', exact: true }).waitFor(); assert(await page.locator('tbody tr').count() === 4, 'admin lists published and unpublished');
   assert(await page.getByRole('checkbox', { name: '選取 課程滿意度調查', exact: true }).isDisabled(), 'active survey cannot be selected for deletion');
   await snapshot('02-admin-list');
   await goto('/admin/surveys/2/edit'); await page.getByText('唯讀模式：為保留作答資料的一致性，這份問卷無法修改。').waitFor(); assert(await page.locator('#survey-title').count() === 0, 'direct editor URL locks active survey');
@@ -76,7 +76,7 @@ try {
     await page.setViewportSize({ width: 390, height: 844 }); await goto(path); await page.locator('.container').waitFor(); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `mobile has no document overflow: ${path}`);
     if (path === '/') await snapshot('07-mobile-list'); if (path === '/surveys/2/fill') await snapshot('08-mobile-fill'); if (path === '/admin/surveys/new') await snapshot('09-mobile-editor');
   }
-  await goto('/no-such-page'); await page.getByRole('heading', { name: '這一頁，暫時走失了。' }).waitFor(); assert(true, 'unknown URL shows usable fallback');
+  await goto('/no-such-page'); await page.getByRole('heading', { name: '找不到頁面' }).waitFor(); assert(true, 'unknown URL shows usable fallback');
   assert(runtimeErrors.length === 0, `no browser runtime exceptions: ${runtimeErrors.join('; ')}`);
   console.log(`ALL ${passed} CHECKS PASSED`);
 } finally { await browser.close(); }

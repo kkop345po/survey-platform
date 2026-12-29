@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MemberSession } from '../../core/member-session';
 import { SurveyStore } from '../../core/survey-store';
 @Component({selector:'app-member-auth',imports:[FormsModule,RouterLink],template:`
-<div class="container narrow account-page"><div class="page-heading"><div><span class="eyebrow">{{admin?'管理工作台':'你的問卷平台帳號'}}</span><h1>{{admin?'設定管理員帳號':register?'建立會員帳號':'會員登入'}}</h1><p class="lead">{{admin?'設定信箱與密碼後，就能使用帳號登入工作台。':'登入後可自動帶入基本資料，並查看自己的填寫紀錄。'}}</p></div></div>
+<div class="container narrow account-page"><div class="page-heading"><div><h1>{{admin?'設定管理員帳號':register?'建立會員帳號':'會員登入'}}</h1><p class="lead">{{admin?'設定信箱與密碼後，就能使用帳號登入工作台。':'登入後可自動帶入基本資料，並查看自己的填寫紀錄。'}}</p></div></div>
 <form class="card" #form="ngForm" (ngSubmit)="submit(form)" novalidate>
 @if(register || admin){<div class="form-field"><label for="account-name">姓名</label><input id="account-name" name="name" [(ngModel)]="name" required maxlength="100" autocomplete="name"></div>}
 <div class="form-field"><label for="account-email">電子郵件</label><input id="account-email" name="email" type="email" [(ngModel)]="email" required email maxlength="254" autocomplete="username"></div>

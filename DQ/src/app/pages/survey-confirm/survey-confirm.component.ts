@@ -22,7 +22,7 @@ export class SurveyConfirmComponent {
     if (this.busy || this.blocked || !this.draft) return;
     if (!await this.ui.ask('確認送出這份問卷？', '送出後將無法修改，同一個 Email 也不能再次填寫這份問卷。', '送出問卷')) return;
     this.busy = true;
-    try { await this.store.submit(this.draft); await this.router.navigate(['/']); this.ui.toast('問卷已成功送出，謝謝你分享想法！'); }
+    try { await this.store.submit(this.draft); await this.router.navigate(['/']); this.ui.toast('問卷已成功送出。'); }
     catch (e) { this.error = (e as Error).message; this.busy = false; }
   }
 }

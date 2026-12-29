@@ -1,27 +1,23 @@
-.app-header { background:#2d2545; border-bottom:1px solid #44365e; }
+.app-header { background:#fff; border-bottom:1px solid var(--line); }
 .header-inner { max-width:var(--layout-width); margin:auto; padding:0 var(--space-8); min-height:64px; display:flex; align-items:center; gap:var(--space-12); }
-.brand { display:flex; gap:var(--space-3); align-items:center; color:#fff; font-size:20px; font-weight:700; white-space:nowrap; text-decoration:none; }
-.brand-icon { width:40px; height:40px; border-radius:8px; display:grid; place-items:center; color:#fff; background:#ffffff16; border:1px solid #ffffff30; }
-.brand-divider { font-weight:400; color:#86769e; margin:0 var(--space-2); }
-.brand small { font-size:12px; font-weight:400; color:#d0c5e8; letter-spacing:1px; }
+.brand { display:flex; gap:var(--space-3); align-items:center; color:var(--ink); font-size:18px; font-weight:700; white-space:nowrap; text-decoration:none; }
+.brand-icon { width:40px; height:40px; border-radius:8px; display:grid; place-items:center; color:var(--ink); background:transparent; border:0; }
 .header-inner nav { display:flex; align-self:stretch; gap:var(--space-8); }
-.header-inner nav a { display:flex; align-items:center; color:#c9bfdc; font-size:13px; border-bottom:2px solid transparent; padding:0 var(--space-1); text-decoration:none; }
-.header-inner nav a.active { color:#fff; border-color:#bd9ded; font-weight:600; }
-.header-inner nav a:hover { color:#fff; }
-.workspace-tag { margin-left:auto; color:#e5dbf5; border:1px solid #ffffff26; background:#ffffff08; border-radius:6px; padding:var(--space-1) var(--space-3); font-size:11px; white-space:nowrap; display:flex; gap:var(--space-2); align-items:center; }
-.workspace-tag span { width:4px; height:4px; border-radius:50%; background:#c2a5ed; }
-.demo-banner { text-align:center; color:#78638e; font-size:12px; line-height:1.7; }
-.source-bar { display:flex; justify-content:center; align-items:center; min-height:40px; padding:var(--space-2) var(--space-6); gap:var(--space-4); flex-wrap:wrap; background:#f0edf7; }
-.source-bar button { background:transparent; color:#634aa0; font-size:12px; padding:0 var(--space-1); text-decoration:underline; }
+.header-inner nav a { display:flex; align-items:center; color:var(--muted); font-size:13px; border-bottom:2px solid transparent; padding:0 var(--space-1); text-decoration:none; }
+.header-inner nav a.active { color:var(--ink); border-color:var(--teal); font-weight:600; }
+.header-inner nav a:hover { color:var(--ink); }
+.demo-banner { text-align:center; color:var(--muted); font-size:12px; line-height:1.7; }
+.source-bar { display:flex; justify-content:center; align-items:center; min-height:40px; padding:var(--space-2) var(--space-6); gap:var(--space-4); flex-wrap:wrap; background:#f3f3f0; }
+.source-bar button { background:transparent; color:#52524d; font-size:12px; padding:0 var(--space-1); text-decoration:underline; }
 .storage-warning { padding:var(--space-4) var(--space-6); background:#fff1e9; color:#995b3e; font-size:13px; }
 .storage-warning button { margin-left:var(--space-3); }
-.member-bar { background:#fffafd; border-bottom:1px solid var(--line); }
+.member-bar { background:#fafaf9; border-bottom:1px solid var(--line); }
 .member-bar nav { max-width:var(--layout-width); min-height:40px; margin:auto; display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:var(--space-6); padding:var(--space-2) var(--space-8); font-size:12px; }
 .member-bar nav>span { color:var(--muted); }
 .member-bar button { font-size:12px; padding:0; }
-.app-footer { max-width:calc(var(--layout-width) - 64px); margin:0 auto; padding:var(--space-6) 0 var(--space-8); border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:var(--space-4); color:#93839f; font-size:12px; }
+.app-footer { max-width:calc(var(--layout-width) - 64px); margin:0 auto; padding:var(--space-6) 0 var(--space-8); border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:var(--space-4); color:var(--muted); font-size:12px; }
 .app-footer>div { display:flex; align-items:center; gap:var(--space-4); }
-.footer-brand { font-weight:600; font-size:15px; color:#6b5292; }
+.footer-brand { font-weight:600; font-size:15px; color:var(--ink); }
 .skip-link { position:absolute; top:-100px; left:16px; z-index:200; padding:var(--space-3); background:white; }
 .skip-link:focus { top:8px; }
 #main-content { min-height:calc(100vh - 224px); }

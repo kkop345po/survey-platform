@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { SurveyStore } from '../core/survey-store';
 import { MemberSession } from '../core/member-session';
 @Component({selector:'app-admin-login',imports:[FormsModule,RouterLink],template:`
-  <div class="container narrow"><div class="page-heading"><div><span class="eyebrow">管理工作台</span><h1>管理員登入</h1><p class="lead">登入後即可建立問卷、儲存題目與發布。</p></div></div>
+  <div class="container narrow"><div class="page-heading"><div><h1>管理員登入</h1><p class="lead">登入後即可建立問卷、儲存題目與發布。</p></div></div>
   <form class="card form-card" (ngSubmit)="login()">
     <div class="actions" style="margin-bottom:24px"><button type="button" class="button secondary small" (click)="useKey=true;error=''">管理金鑰登入</button><button type="button" class="button secondary small" (click)="useKey=false;error=''">信箱密碼登入</button></div>
     @if(useKey){

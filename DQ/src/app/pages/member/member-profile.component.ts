@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MemberSession } from '../../core/member-session';
 import { Feedback } from '../../shared/ui';
 @Component({selector:'app-member-profile',imports:[FormsModule,RouterLink],template:`
-<div class="container narrow account-page"><div class="page-heading"><div><span class="eyebrow">你的問卷平台帳號</span><h1>修改會員資料</h1><p class="lead">更新基本資料，讓下一次填寫更方便。</p></div></div>
+<div class="container narrow account-page"><div class="page-heading"><div><h1>修改會員資料</h1><p class="lead">更新基本資料，讓下一次填寫更方便。</p></div></div>
 <form class="card" #form="ngForm" (ngSubmit)="save(form)" novalidate>
 <div class="form-field"><label for="profile-name">姓名</label><input id="profile-name" name="name" [(ngModel)]="name" maxlength="100" required autocomplete="name"></div>
 <div class="form-field"><label for="profile-email">電子郵件（帳號不可修改）</label><input id="profile-email" [value]="member.profile()?.email" readonly></div>
