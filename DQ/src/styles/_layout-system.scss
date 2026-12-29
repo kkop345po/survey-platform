@@ -13,9 +13,9 @@
     --space-16: 64px;
     --layout-width: 1440px;
     --reading-width: 960px;
-    --muted: #68625b;
-    --line: #d5ccbf;
-    --paper: #f5f0e7;
+    --muted: #596c76;
+    --line: #d3dfe3;
+    --paper: #f3f5f5;
     --shadow: 0 1px 2px #00000005;
   }
   body { background: var(--paper); line-height: 1.65; letter-spacing: 0; line-break: strict; }
@@ -120,7 +120,7 @@
   h1 { font-family: 'Noto Serif TC', 'PMingLiU', 'Songti TC', serif; font-size: 48px; line-height: 1.35; font-weight: 400; }
   .page-heading { padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 32px; }
   .page-heading .lead { max-width: 68ch; margin-top: 16px; }
-  .card { background: #fffdf8; border-radius: 0; box-shadow: none; }
+  .card { background: #ffffff; border-radius: 0; box-shadow: none; }
   .search-card { background: transparent; padding: 24px 0; border: 0; border-top: 0; border-bottom: 0; }
   .metrics { border: 0; border-top: 0; border-bottom: 0; border-radius: 0; background: transparent; }
   .metric { background: transparent; padding: 24px; min-height: 140px; }
@@ -128,21 +128,21 @@
   .metric-value { font-family: Georgia, 'Times New Roman', serif; font-size: 44px; font-weight: 400; }
   .metric-label { color: var(--ink); }
   .button, .button.small, .row-actions a, .row-actions button { border-radius: 2px; }
-  .button.secondary { background: transparent; border-color: #b9ae9e; }
-  input:not([type=checkbox]):not([type=radio]), textarea, select { background: #fffdf8; border-radius: 2px; }
+  .button.secondary { background: transparent; border-color: #a3b9c4; }
+  input:not([type=checkbox]):not([type=radio]), textarea, select { background: #ffffff; border-radius: 2px; }
   .mat-mdc-form-field { --mat-form-field-outlined-container-shape: 2px; }
   .table-card { border: 1px solid var(--line); }
   .table-toolbar { background: transparent; }
-  .table-scroll th { background: var(--ink); color: #f5f0e7; font-weight: 400; }
-  .table-scroll tbody tr:hover { background: #f1eadd; }
+  .table-scroll th { background: var(--ink); color: #f3f5f5; font-weight: 400; }
+  .table-scroll tbody tr:hover { background: #eaf1f4; }
   .status-filters button { background: transparent; border-radius: 2px; }
   .status-filters button.active { background: var(--teal); color: white; border-color: var(--teal); }
   .status-filters button.active span { color: inherit; background: transparent; }
   .tabs a.active { color: var(--teal); }
-  .editor-steps { border-radius: 0; background: #eae2d5; }
+  .editor-steps { border-radius: 0; background: #e3ecf0; }
   .editor-steps button, .segment-control { border-radius: 2px; }
-  .text-response { background: #f8f3ea; border-radius: 0; }
-  .table-scroll tbody tr:has(input:checked) { background: #eee0d1; box-shadow: inset 2px 0 var(--teal); }
+  .text-response { background: #f0f5f7; border-radius: 0; }
+  .table-scroll tbody tr:has(input:checked) { background: #dceaf1; box-shadow: inset 2px 0 var(--teal); }
   @media (max-width: 1023px) {
     .container { padding: var(--space-8) var(--space-6) var(--space-12); }
     .page-heading { gap: var(--space-6); flex-wrap: wrap; }

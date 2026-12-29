@@ -13,12 +13,13 @@ const mysql='C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe';
 const sql=command=>execFileSync(mysql,['--defaults-extra-file=.local/mysql-client.cnf','--default-character-set=utf8mb4','--batch','--skip-column-names'],{cwd:backend,input:command,encoding:'utf8'}).trim();
 await writeFile(fixtureFile,JSON.stringify({marker}));
 const output=process.env.E2E_OUTPUT||'tmp/mysql-write-e2e';await mkdir(output,{recursive:true});
+const viewport={width:Number(process.env.E2E_WIDTH||1440),height:1100};
 const browser=await chromium.launch({channel:'msedge',headless:true});
 let passed=0;const errors=[];
 const check=(value,name)=>{if(!value)throw Error(name);console.log(`PASS ${++passed}: ${name}`);};
 try{
- const admin=await browser.newContext({viewport:{width:1440,height:1100}});const page=await admin.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
- const publicContext=await browser.newContext();const fill=await publicContext.newPage();fill.setDefaultTimeout(15000);fill.on('pageerror',e=>errors.push(e.message));
+ const admin=await browser.newContext({viewport});const page=await admin.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
+ const publicContext=await browser.newContext({viewport});const fill=await publicContext.newPage();fill.setDefaultTimeout(15000);fill.on('pageerror',e=>errors.push(e.message));
  const headers={'X-Survey-Request':'1'};
  const confirm=async name=>{const modal=page.getByRole('dialog');await modal.waitFor();await modal.getByRole('button',{name,exact:true}).click();await modal.waitFor({state:'hidden'});};
  const fillConfirm=async name=>{const modal=fill.getByRole('dialog');await modal.waitFor();await modal.getByRole('button',{name,exact:true}).click();await modal.waitFor({state:'hidden'});};

@@ -1,5 +1,5 @@
-<div class="container">
-  <div class="page-heading"><div><h1>問卷探索</h1><p class="lead">搜尋開放中的問卷，或查看已結束問卷的統計結果。</p></div></div>
+<div class="container discovery-page">
+  <div class="page-heading"><div><h1>問卷探索</h1><p class="lead">搜尋開放中的問卷，或查看已結束問卷的統計結果。</p></div><img class="discovery-art" src="survey-editorial.svg" alt="" width="420" height="280"></div>
   <div class="metrics"><div class="metric"><div><span class="metric-label">開放中的問卷</span><span class="metric-value">{{ activeCount }}</span><span class="metric-note">目前可填寫的問卷數</span></div></div><div class="metric"><div><span class="metric-label">已發佈問卷</span><span class="metric-value">{{ all.length }}</span><span class="metric-note">前台可看見的問卷數</span></div></div><div class="metric"><div><span class="metric-label">累積回饋</span><span class="metric-value">{{ responseCount }}</span><span class="metric-note">已收到的作答總數</span></div></div></div>
   <section class="card search-card" aria-label="搜尋問卷"><div class="search-top"><h2>尋找一份問卷</h2><button class="text-link" (click)="clearSearch()">清除條件 ↺</button></div>
     <div class="search-grid"><label class="search-name"><span class="field-label">問卷名稱</span><input id="survey-name" type="search" placeholder="輸入關鍵字，即時搜尋問卷…" [(ngModel)]="searchName" (ngModelChange)="search()"></label>

@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 import { MemberSession } from '../../core/member-session';
 import { Feedback } from '../../shared/ui';
 @Component({selector:'app-member-profile',imports:[FormsModule,RouterLink],template:`
-<div class="container narrow account-page"><div class="page-heading"><div><h1>修改會員資料</h1><p class="lead">更新基本資料，讓下一次填寫更方便。</p></div></div>
-<form class="card" #form="ngForm" (ngSubmit)="save(form)" novalidate>
+<div class="container narrow account-page member-editorial"><div class="page-heading"><div><h1>修改會員資料</h1><p class="lead">更新基本資料，讓下一次填寫更方便。</p></div></div>
+<aside class="member-art-panel"><img src="member-editorial.svg" alt="" width="360" height="320"><h2>讓每次填寫，都更方便。</h2><p>姓名與手機用於之後的問卷填寫。<br>已送出的作答會保留原本資料。</p></aside><form class="card member-form" #form="ngForm" (ngSubmit)="save(form)" novalidate>
 <div class="form-field"><label for="profile-name">姓名</label><input id="profile-name" name="name" [(ngModel)]="name" maxlength="100" required autocomplete="name"></div>
 <div class="form-field"><label for="profile-email">電子郵件（帳號不可修改）</label><input id="profile-email" [value]="member.profile()?.email" readonly></div>
 <div class="form-field"><label for="profile-phone">手機</label><input id="profile-phone" name="phone" [(ngModel)]="phone" required pattern="09[0-9]{8}" maxlength="10" autocomplete="tel-national"></div>

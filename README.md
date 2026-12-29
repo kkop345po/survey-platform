@@ -138,15 +138,28 @@ Windows 只有 Edge 時，可在具備 Playwright 的環境執行 `node scripts/
 
 `DQ/scripts/core-regression.mjs` 包含主要流程、會員、圖表及範本／CSV 的本機整合測試；執行前請確認專用測試資料與管理設定已就緒。它會建立有標記的臨時資料並限定清理範圍，請勿直接對正式營運資料庫執行。
 
-本機已驗證後端 46 項、Angular 51 項、主要與附加功能瀏覽器 516 項；另有五種寬度的版面檢查。各輪細節見 [功能對照](DQ/docs/requirements-comparison.md) 與 [附加功能說明](DQ/docs/additional-features.md)。這些是開發環境驗證結果，不代表已完成公開部署。
+先前已驗證後端 46 項及 Angular 51 項。本次 UI 版本已通過前端操作 45 項、版面 94 項；MySQL 完整寫入流程在桌面、390px、320px 各通過 23 項，會員流程在桌面與 320px 各通過 23 項。各輪細節見 [功能對照](DQ/docs/requirements-comparison.md) 與 [附加功能說明](DQ/docs/additional-features.md)。這些是開發環境驗證結果，不代表已完成公開部署。
 
 ## 設計參考
 
 Codex 專案規則見 [AGENTS.md](AGENTS.md)，既有設計基準見 [DESIGN.md](DESIGN.md)。Threads 推薦 skills 的安裝、適用範圍與本輪實際改善見 [設計 skills 紀錄](DQ/docs/design-skills.md)。
 
-採用使用者選定的編輯排版風格：米白底、黑色明體大標題、磚紅操作重點與分隔線，保留內文的繁體中文黑體閱讀字型。間距與對齊參考 [Carbon Spacing](https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview) 及 [Ant Design Layout](https://ant.design/docs/spec/layout/)，並依 [unslop](https://github.com/heydamir/unslop) 調整文案、字型、圖示與資訊層次。實作沿用 Angular，不需引入 React 元件庫。來源及授權見 [CREDITS.md](CREDITS.md)。
+採用使用者選定的編輯排版風格：暖灰白底、深色明體大標題、深海藍操作重點、柔和圓角與留白分區，保留內文的繁體中文黑體閱讀字型。數字採 Bahnschrift，備援 Cascadia Code／Consolas。間距與對齊參考 [Carbon Spacing](https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview) 及 [Ant Design Layout](https://ant.design/docs/spec/layout/)，並依 [unslop](https://github.com/heydamir/unslop) 調整文案、字型、圖示與資訊層次。實作沿用 Angular，不需引入 React 元件庫。來源及授權見 [CREDITS.md](CREDITS.md)。
 
 UI 改版前的程式備份保存在 [`backup-before-unslop`](https://github.com/kkop345po/survey-platform/tree/backup-before-unslop) 標籤；後續改版另存 commit。調整紀錄見 [UI/UX 說明](DQ/docs/uiux-unslop.md)。資料庫備份仍僅留本機，不在公開 Git 歷史中。
+
+## 本版介面更新
+
+最新配色採霧藍／深海藍／暖灰白，按鈕、頁籤、插畫、圖表及分頁圖示同步更新，與學姊版磚紅配色區隔。
+
+
+- 問卷探索加入原創問卷插畫與圖文開場；保留搜尋、狀態篩選及列表操作。
+- 題目設計於寬螢幕採左側編輯、右側已加入題目；手機維持單欄。
+- 登入、註冊與會員資料頁共用原創會員插畫、圓角表單及粗細字重層次；手機改為緊湊圖文區。
+- 保留既有驗證、發布限制、會員權限、確認送出及資料儲存行為。
+- 詳細參考與取捨見 [學姊版 UI/UX 對照](DQ/docs/senior-ui-review.md)。原始 PDF、臨時 QA 問卷／會員、測試截圖及本機資料庫內容不納入這次備份。
+
+MySQL 與會員測試可使用 E2E_WIDTH 指定 390 或 320，以實際操作驗證手機流程；需要先設定本機管理及資料庫連線，僅適用專用開發資料庫。執行中會短暫出現具唯一 QA 標記的測試資料，測試結束限定清理該次建立的紀錄。測試程式屬於原始碼，測試產生的紀錄與報告留在本機。
 
 ## 使用限制
 

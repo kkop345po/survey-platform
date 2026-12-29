@@ -4,8 +4,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MemberSession } from '../../core/member-session';
 import { SurveyStore } from '../../core/survey-store';
 @Component({selector:'app-member-auth',imports:[FormsModule,RouterLink],template:`
-<div class="container narrow account-page"><div class="page-heading"><div><h1>{{admin?'設定管理員帳號':register?'建立會員帳號':'會員登入'}}</h1><p class="lead">{{admin?'設定信箱與密碼後，就能使用帳號登入工作台。':'登入後可自動帶入基本資料，並查看自己的填寫紀錄。'}}</p></div></div>
-<form class="card" #form="ngForm" (ngSubmit)="submit(form)" novalidate>
+<div class="container narrow account-page member-editorial"><div class="page-heading"><div><h1>{{admin?'設定管理員帳號':register?'建立會員帳號':'會員登入'}}</h1><p class="lead">{{admin?'設定信箱與密碼後，就能使用帳號登入工作台。':'登入後可自動帶入基本資料，並查看自己的填寫紀錄。'}}</p></div></div>
+<aside class="member-art-panel"><img src="member-editorial.svg" alt="" width="360" height="320"><h2>{{admin?'管理你的問卷':register?'從這裡開始，留下你的想法。':'歡迎回來。'}}</h2><p>基本資料自動帶入，填寫更輕鬆。<br>自己的作答與紀錄，隨時回來查看。</p></aside><form class="card member-form" #form="ngForm" (ngSubmit)="submit(form)" novalidate>
 @if(register || admin){<div class="form-field"><label for="account-name">姓名</label><input id="account-name" name="name" [(ngModel)]="name" required maxlength="100" autocomplete="name"></div>}
 <div class="form-field"><label for="account-email">電子郵件</label><input id="account-email" name="email" type="email" [(ngModel)]="email" required email maxlength="254" autocomplete="username"></div>
 @if(register || admin){<div class="form-field"><label for="account-phone">手機</label><input id="account-phone" name="phone" type="tel" [(ngModel)]="phone" required pattern="09[0-9]{8}" maxlength="10" autocomplete="tel-national"></div>}

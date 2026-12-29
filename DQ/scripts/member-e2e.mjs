@@ -13,7 +13,7 @@ const output=process.env.E2E_OUTPUT||'tmp/member-e2e';await mkdir(output,{recurs
 const browser=await chromium.launch({channel:'msedge',headless:true});let count=0;const errors=[];
 const check=(value,name)=>{if(!value)throw Error(name);console.log(`PASS ${++count}: ${name}`);};
 try{
- const headers={'X-Survey-Request':'1'};const admin=await browser.newContext();const owner=await browser.newContext({viewport:{width:1440,height:1100}});const other=await browser.newContext();const second=await browser.newContext();
+ const headers={'X-Survey-Request':'1'};const admin=await browser.newContext();const owner=await browser.newContext({viewport:{width:Number(process.env.E2E_WIDTH||1440),height:1100}});const other=await browser.newContext();const second=await browser.newContext();
  const login=await admin.request.post(base+'/api/admin/session',{headers,data:{key}});if(!login.ok())throw Error('Admin fixture login failed');
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const create=async suffix=>{const r=await admin.request.post(base+'/api/admin/quizzes',{headers,data:{title:marker+'-'+suffix,description:'會員功能自動驗證，結束後清除',startDate:today,endDate:today,published:true,version:null,questions:[{title:'是否喜歡會員功能',type:'SINGLE',required:true,options:['喜歡','普通']},{title:'哪些功能實用',type:'MULTIPLE',required:true,options:['填寫紀錄','資料自動帶入']},{title:'補充建議',type:'TEXT',required:false,options:[]}]}});if(!r.ok())throw Error('Quiz fixture failed');return (await r.json()).data;};

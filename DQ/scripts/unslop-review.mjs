@@ -27,7 +27,7 @@ try{
  check(contrast(primary.color,primary.background)>=4.5,'primary action contrast exceeds 4.5 to 1');
  const body=await page.evaluate(()=>({color:getComputedStyle(document.body).color,background:getComputedStyle(document.body).backgroundColor}));
  check(contrast(body.color,body.background)>=4.5,'body text contrast exceeds 4.5 to 1');
- check(await page.locator('.app-header').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgb(245, 240, 231)','navigation follows selected warm paper surface');
+ check(await page.locator('.app-header').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgb(243, 245, 245)','navigation follows selected mist blue surface');
  const gradients=await page.evaluate(()=>[...document.querySelectorAll('main *')].filter(el=>{
   const bg=getComputedStyle(el).backgroundImage;return bg.includes('gradient')&&!el.classList.contains('pie');
  }).length);check(gradients===0,'no decorative gradients in management interface');
@@ -44,10 +44,10 @@ try{
   const card=cards.nth(index);
   if(question.type==='SINGLE'){
    const dots=card.locator('.legend-dot');const colors=await dots.evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundColor));
-   const leading=colors.indexOf('rgb(155, 63, 45)');
+   const leading=colors.indexOf('rgb(49, 92, 120)');
    check(leading>=0&&stats.options.find(o=>o.optionId===question.options[leading].id).selectCount===max,'pie accent follows actual leading option '+question.id);
   }else{
-   const colors=await card.locator('.bar-fill').evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundColor));const leading=colors.indexOf('rgb(155, 63, 45)');
+   const colors=await card.locator('.bar-fill').evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundColor));const leading=colors.indexOf('rgb(49, 92, 120)');
    check(leading>=0&&stats.options.find(o=>o.optionId===question.options[leading].id).selectCount===max,'bar accent follows actual leading option '+question.id);
   }
  }
