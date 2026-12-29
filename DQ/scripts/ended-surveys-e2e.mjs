@@ -1,6 +1,6 @@
 import {readFile,mkdir} from 'node:fs/promises';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
-const base='http://127.0.0.1:4200',output='tmp/ended-surveys-e2e';
+const base=process.env.BASE_URL||'http://127.0.0.1:4200',output='tmp/ended-surveys-e2e';
 await mkdir(output,{recursive:true});
 const key=(await readFile('../backend/.local/admin.properties','utf8')).match(/^survey\.admin\.key=(.+)$/m)[1].trim();
 const browser=await chromium.launch({channel:'msedge',headless:true});

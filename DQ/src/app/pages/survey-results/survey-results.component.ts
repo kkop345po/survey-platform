@@ -25,7 +25,7 @@ export class SurveyResultsComponent {
     const link=document.createElement('a');link.href=url;link.download=survey.name.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,80)+'-統計.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);this.ui.toast('統計 CSV 已匯出，不包含填答者基本資料。');
   }
   async share():Promise<void>{this.shareUrl=`${location.origin}/surveys/${this.id}/${this.survey && this.status(this.survey)==='進行中'?'fill':'results'}`;try{await navigator.clipboard.writeText(this.shareUrl);this.ui.toast('問卷連結已複製。');}catch{this.ui.toast('連結已顯示，可選取後複製。');}}
-  readonly store = inject(SurveyStore); readonly status = statusOf; readonly colors = ['#7860bd','#617dcb','#c17d72','#a38a42','#608b8e','#b16b9a','#5254a4','#7c9155'];
+  readonly store = inject(SurveyStore); readonly status = statusOf; readonly colors = ['#315c78','#567c94','#7597aa','#94afbd','#b1c5cf','#cddce3','#456b83','#849fac'];
   readonly admin = !!inject(ActivatedRoute).snapshot.data['admin']; id = 0; chartTypes: Record<string, string> = {};
   constructor() { inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params => this.id = Number(params.get('id'))); }
   get survey() { const s = this.store.survey(this.id); return s && (this.admin || s.published) ? s : undefined; }
@@ -41,12 +41,12 @@ export class SurveyResultsComponent {
     const counts = question.options.map(o => this.count(question,o.id));
     const leading = counts.indexOf(Math.max(...counts));
     if (index === leading) return 'var(--teal)';
-    const neutral = ['#7a8584','#a3aaa7','#c0c6c1','#d7dbd6','#596663','#89928d'];
+    const neutral = ['#698899','#91a9b6','#b4c7d1','#d3dfe5','#4e7186','#7f9baa'];
     return neutral[index % neutral.length];
   }
   gradient(q: Question): string {
     let start = 0; const stops = q.options.map((o,i) => { const end = start + this.count(q,o.id) / this.answered(q) * 100; const stop = `${this.color(i,q)} ${start}% ${end}%`; start = end; return stop; });
-    return this.answered(q) ? `conic-gradient(${stops.join(',')})` : '#e8eee4';
+    return this.answered(q) ? `conic-gradient(${stops.join(',')})` : '#e3ebee';
   }
   texts(q: Question): string[] { if (this.store.isServer) return this.store.statistics(this.id)?.questions.find(item => String(item.questionId) === q.id)?.textAnswers ?? []; return this.responses.map(r => r.answers[q.id]).filter(v => typeof v === 'string' && !!v.trim()); }
   get demoCount(): number { return this.responses.filter(r => r.demo).length; }

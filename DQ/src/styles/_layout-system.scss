@@ -31,19 +31,19 @@
   .badge[data-status='未發佈'], .badge[data-status='已結束'] { background: #f1f1ef; color: #676760; }
   .badge[data-status='進行中'] { background: #edf4ee; color: #41694d; }
   .badge[data-status='尚未開始'] { background: #faf3e5; color: #846224; }
-  .alert.info { background: #f3f3f0; border-color: var(--line); color: #52524d; }
-  .readonly-label { background: #f1f1ee; color: #666660; }
-  .status-filters button { background: white; color: #52524d; }
+  .alert.info { background: #eef3f6; border-color: var(--line); color: #596c76; }
+  .readonly-label { background: #f1f1ee; color: #596c76; }
+  .status-filters button { background: white; color: #596c76; }
   .status-filters button.active { background: #eeeeeb; border-color: #c8c8c1; color: var(--ink); }
   .status-filters button span { background: transparent; color: inherit; font-variant-numeric: tabular-nums; }
   .tabs a.active { background: transparent; }
-  .option-item:has(input:checked) { background: #f5f3fa; border-color: var(--teal); }
-  .option-item:hover { background: #f7f7f4; }
-  .stepper { background: #f5f5f2; border-color: var(--line); }
+  .option-item:has(input:checked) { background: #e4edf1; border-color: var(--teal); }
+  .option-item:hover { background: #f0f5f7; }
+  .stepper { background: #e4edf1; border-color: var(--line); }
   .stepper-item { color: var(--muted); }
-  .bar-track { background: #eeeeea; }
+  .bar-track { background: #e3ebee; }
   .bar-fill { transition: background-color 160ms cubic-bezier(.22,1,.36,1); }
-  .table-scroll tbody tr:has(input:checked) { background: #f3f2f8; box-shadow: inset 2px 0 var(--teal); }
+  .table-scroll tbody tr:has(input:checked) { background: #dceaf1; box-shadow: inset 2px 0 var(--teal); }
   .table-scroll:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
   .row-actions app-metric-icon svg { width: 18px; height: 18px; }
   .toast { background: #292926; box-shadow: 0 8px 24px #00000014; }

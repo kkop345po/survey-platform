@@ -2,7 +2,7 @@
   display: block;
   min-height: 100vh;
   background: #f5f6f8;
-  color: #263238;
+  color: #203541;
   font-family: Arial, "Microsoft JhengHei", sans-serif;
 }
 
@@ -24,7 +24,7 @@ h1 {
 .search-panel {
   padding: 24px;
   margin-bottom: 24px;
-  border: 1px solid #d7dce2;
+  border: 1px solid #d3dfe3;
   border-radius: 8px;
   background: white;
 }
@@ -71,17 +71,17 @@ button {
   padding: 10px 24px;
   border: none;
   border-radius: 4px;
-  background: #315f9c;
+  background: #315c78;
   color: white;
 }
 
 .search-button:hover {
-  background: #244a7b;
+  background: #23445b;
 }
 
 .table-container {
   overflow-x: auto;
-  border: 1px solid #d7dce2;
+  border: 1px solid #d3dfe3;
   border-radius: 8px;
   background: white;
 }
@@ -139,7 +139,7 @@ tbody tr:last-child td {
   padding: 0;
   border: none;
   background: transparent;
-  color: #315f9c;
+  color: #315c78;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -166,8 +166,8 @@ tbody tr:last-child td {
 }
 
 .pagination .current-page {
-  border-color: #315f9c;
-  background: #315f9c;
+  border-color: #315c78;
+  background: #315c78;
   color: white;
 }
 
@@ -225,7 +225,7 @@ tbody tr:last-child td {
   border: 1px solid #b8c0ca;
   border-radius: 4px;
   background: white;
-  color: #263238;
+  color: #203541;
 }
 
 .clear-button:hover {

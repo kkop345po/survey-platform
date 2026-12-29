@@ -1,6 +1,6 @@
 import {readFile,mkdir} from 'node:fs/promises';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
-const base='http://127.0.0.1:4200';
+const base=process.env.BASE_URL||'http://127.0.0.1:4200';
 const key=(await readFile('../backend/.local/admin.properties','utf8')).match(/^survey\.admin\.key=(.+)$/m)[1].trim();
 const browser=await chromium.launch({channel:'msedge',headless:true});
 let count=0;const saved=[],errors=[];let context;
@@ -26,6 +26,7 @@ try{
   check(await page.locator('#survey-title').inputValue()===title,`${sourceId} unsaved copy survives refresh`);
   check(await page.getByText('已恢復這個分頁中尚未儲存的問卷草稿。',{exact:true}).count()===1,`${sourceId} restore notice`);
   await page.getByRole('button',{name:'下一步 →',exact:true}).click();
+  await page.waitForFunction(expected=>document.querySelectorAll('.question-row').length===expected,source.questions.length);
   check(await page.locator('.question-row').count()===source.questions.length,`${sourceId} all questions copied`);
   await page.getByRole('button',{name:'下一步 →',exact:true}).click();
   await page.getByRole('button',{name:'僅儲存草稿',exact:true}).click();
