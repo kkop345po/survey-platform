@@ -142,6 +142,8 @@ Windows 只有 Edge 時，可在具備 Playwright 的環境執行 `node scripts/
 
 ## 設計參考
 
+Codex 專案規則見 [AGENTS.md](AGENTS.md)，既有設計基準見 [DESIGN.md](DESIGN.md)。Threads 推薦 skills 的安裝、適用範圍與本輪實際改善見 [設計 skills 紀錄](DQ/docs/design-skills.md)。
+
 採用繁體中文閱讀字型、中性表面與少量紫色操作強調。間距與對齊參考 [Carbon Spacing](https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview) 及 [Ant Design Layout](https://ant.design/docs/spec/layout/)，並依 [unslop](https://github.com/heydamir/unslop) 調整文案、字型、圖示與資訊層次。實作沿用 Angular，不需引入 React 元件庫。來源及授權見 [CREDITS.md](CREDITS.md)。
 
 UI 改版前的程式備份保存在 [`backup-before-unslop`](https://github.com/kkop345po/survey-platform/tree/backup-before-unslop) 標籤；後續改版另存 commit。調整紀錄見 [UI/UX 說明](DQ/docs/uiux-unslop.md)。資料庫備份仍僅留本機，不在公開 Git 歷史中。

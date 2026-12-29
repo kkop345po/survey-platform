@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,6 +7,20 @@ import { Answers, Respondent, Survey, emptyRespondent, statusOf, validateAnswers
 import { Feedback } from '../../shared/ui';
 @Component({ selector: 'app-survey-fill', imports: [FormsModule, RouterLink], templateUrl: './survey-fill.component.html' })
 export class SurveyFillComponent {
+  private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
+  validationIssues: {label:string;target:string}[] = [];
+  focusIssue(event: Event, target: string): void {
+    event.preventDefault();
+    const field = this.element.nativeElement.querySelector<HTMLElement>('#'+CSS.escape(target));
+    field?.focus(); field?.scrollIntoView({block:'center',behavior:'auto'});
+  }
+  private focusValidation(form: NgForm): void {
+    const fields = [['respondentName','姓名','respondent-name'],['respondentPhone','手機','respondent-phone'],['respondentEmail','電子郵件','respondent-email'],['respondentAge','年齡','respondent-age']];
+    this.validationIssues = fields.filter(([name])=>form.controls[name]?.invalid).map(([,label,target])=>({label,target}));
+    for(const q of this.survey?.questions??[])if(q.required&&this.missing(q.id))this.validationIssues.push({label:q.title,target:'answer-'+q.id});
+    afterNextRender(()=>this.element.nativeElement.querySelector<HTMLElement>('#fill-error-summary')?.focus(),{injector:this.injector});
+  }
   readonly store = inject(SurveyStore); readonly ui = inject(Feedback); private readonly router = inject(Router); private readonly route = inject(ActivatedRoute);
   surveyId = 0; respondent: Respondent = emptyRespondent(); answers: Answers = {}; error = ''; notice = ''; attempted = false; loadedVersion = '';
   constructor() {
@@ -22,7 +36,7 @@ export class SurveyFillComponent {
   get survey(): Survey | undefined { const s = this.store.survey(this.surveyId); return s?.published ? s : undefined; }
   get blocked(): string { const s = this.survey; if (!s) return '找不到這份問卷，或問卷尚未發布。'; if (statusOf(s) === '尚未開始') return '這份問卷尚未開始，請在開放期間再來填寫。'; if (statusOf(s) === '已結束') return '這份問卷已結束，現在可以查看統計結果。'; if (s.updatedAt !== this.loadedVersion) return '問卷內容已更新，請重新整理後再填寫。'; return ''; }
   cache(): void {
-    this.error = ''; const survey = this.survey; if (!survey || this.blocked) return;
+    this.error = ''; this.validationIssues = []; const survey = this.survey; if (!survey || this.blocked) return;
     try { this.store.saveDraft({ surveyId: survey.id, version: survey.updatedAt, respondent: this.respondent, answers: this.answers }); }
     catch (e) { this.error = (e as Error).message; }
   }
@@ -37,7 +51,7 @@ export class SurveyFillComponent {
     this.attempted = true; form.control.markAllAsTouched(); const survey = this.survey; if (!survey || this.blocked) { this.error = this.blocked; return; }
     this.respondent.name = this.respondent.name.trim(); this.respondent.email = this.respondent.email.trim();
     this.error = validateAnswers(survey, this.respondent, this.answers);
-    if (form.invalid || this.error) { this.error ||= '請修正基本資料的格式。'; return; }
+    if (form.invalid || this.error) { this.error ||= '請修正基本資料的格式。'; this.focusValidation(form); return; }
     if (!this.store.isServer) this.store.refresh();
     if (this.store.duplicate(survey.id, this.respondent.email)) { this.error = '這個 Email 已經填寫過這份問卷，請勿重複填寫。'; return; }
     try { this.store.saveDraft({ surveyId: survey.id, version: survey.updatedAt, respondent: this.respondent, answers: this.answers }); void this.router.navigate(['/surveys', survey.id, 'confirm']); }

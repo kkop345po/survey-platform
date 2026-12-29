@@ -45,6 +45,7 @@ try {
   await page.getByRole('textbox', { name: '選項 2', exact: true }).fill('暫時不會'); await button('加入題目').click();
   await button('＋ 新增題目').click(); await page.locator('#question-title').fill('你最喜歡哪些功能？'); await page.locator('#question-type').selectOption('multiple'); await page.getByRole('textbox', { name: '選項 1', exact: true }).fill('功能教學'); await page.getByRole('textbox', { name: '選項 2', exact: true }).fill('實作練習'); await button('加入題目').click();
   await button('＋ 新增題目').click(); await page.locator('#question-title').fill('想補充的建議'); await page.locator('#question-type').selectOption('text'); await page.getByRole('checkbox', { name: '設為必填' }).uncheck(); await button('加入題目').click();
+  await page.waitForFunction(()=>document.querySelectorAll('.question-row').length===3);
   assert(await page.locator('.question-row').count() === 3, 'three dynamic question types can be added');
   await page.locator('.question-row').first().getByRole('button', { name: '編輯', exact: true }).click(); await page.locator('#question-title').fill('你會推薦這個工具嗎？'); await button('儲存題目變更').click(); assert((await page.locator('.question-row').first().innerText()).includes('你會推薦'), 'question edit updates its title');
   await button('下一步 →').click(); await page.getByText('請確認標題、日期與題目內容。可以先儲存為草稿，準備好後再發布。').waitFor(); await snapshot('03-editor-preview');
@@ -55,6 +56,7 @@ try {
   await goto(`/admin/surveys/${id}/edit`); await button('03　預覽發布').click(); await button('儲存並發布 ↗').click(); await confirm('儲存並發布'); await page.waitForURL('**/admin');
   await goto('/'); await page.getByRole('link', { name: '端到端測試問卷', exact: true }).click(); await page.waitForURL(`**/surveys/${id}/fill`); assert(true, 'published survey is immediately fillable');
   await button('下一步，確認內容 →').click(); await page.getByText('請填寫姓名。', { exact: true }).waitFor(); assert(true, 'empty response blocked');
+  await page.waitForFunction(()=>document.activeElement?.id==='fill-error-summary');assert(true,'validation failure focuses accessible error summary');await page.locator('#fill-error-summary').getByRole('link',{name:'姓名',exact:true}).click();assert(await page.locator('#respondent-name').evaluate(el=>el===document.activeElement)&&page.url().endsWith('/fill'),'error link focuses field without leaving questionnaire');
   await page.locator('#respondent-name').fill('測試填答者'); await page.locator('#respondent-phone').fill('0912345678'); await page.locator('#respondent-email').fill('Journey@Example.com');
   await page.getByRole('radio', { name: '願意', exact: true }).check(); await page.getByRole('checkbox', { name: '功能教學', exact: true }).check(); await page.getByRole('checkbox', { name: '實作練習', exact: true }).check(); await page.getByRole('textbox', { name: '想補充的建議', exact: true }).fill('謝謝，整體操作很順暢！');
   await page.reload(); await page.locator('#respondent-name').waitFor(); assert(await page.locator('#respondent-name').inputValue() === '測試填答者' && await page.getByRole('checkbox', { name: '實作練習' }).isChecked(), 'respondent session preserves fields and multi-select');
