@@ -1,0 +1,123 @@
+// Spacing scale inspired by Carbon; responsive, aligned canvas inspired by Ant Design.
+// Kept in one layer so shared page spacing can be adjusted consistently.
+@mixin apply {
+  :root {
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --layout-width: 1232px;
+    --reading-width: 896px;
+    --muted: #666174;
+    --line: #e2dfeb;
+    --paper: #f7f7fb;
+    --shadow: 0 2px 8px #2c263f04;
+  }
+  body { background: var(--paper); }
+  .container { width: 100%; max-width: var(--layout-width); padding: var(--space-12) var(--space-8) var(--space-16); }
+  .container.narrow { max-width: var(--reading-width); }
+  .page-heading { gap: var(--space-8); margin-bottom: var(--space-8); align-items: center; }
+  .page-heading > div { min-width: 0; }
+  h1 { font-size: 32px; line-height: 1.4; letter-spacing: -.5px; margin-bottom: var(--space-3); }
+  .eyebrow { margin-bottom: var(--space-3); gap: var(--space-2); font-size: 12px; letter-spacing: 1px; }
+  .lead { font-size: 15px; line-height: 1.75; }
+  .back-link { margin-bottom: var(--space-6); }
+  .card { padding: var(--space-6); margin-bottom: var(--space-6); border-radius: 8px; box-shadow: var(--shadow); }
+  .section-title { margin-bottom: var(--space-6); }
+  .actions { gap: var(--space-2); }
+  .button { min-height: 48px; padding: var(--space-3) var(--space-6); border-radius: 6px; box-shadow: none; }
+  .button.small { min-height: 40px; padding: var(--space-2) var(--space-4); }
+  .icon-button { width: 40px; height: 40px; min-width: 40px; }
+  .button:hover { transform: none; }
+  .metrics { grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-6); margin-bottom: var(--space-8); }
+  .metric { padding: var(--space-6); min-height: 128px; gap: var(--space-4); border-radius: 8px; background: white; box-shadow: none; flex-direction: row; align-items: center; }
+  .metric-label { font-size: 14px; margin-bottom: var(--space-3); }
+  .metric-value { font-size: 32px; line-height: 1.25; }
+  .metric-note { font-size: 12px; line-height: 1.6; margin-top: var(--space-2); }
+  .metric-icon { display: grid; width: 48px; height: 48px; border-radius: 8px; }
+  .search-card { padding: var(--space-6); border-top: 1px solid var(--line); }
+  .search-top { gap: var(--space-4); margin-bottom: var(--space-6); }
+  .search-top h2 { font-size: 16px; }
+  .search-grid { gap: var(--space-4); grid-template-columns: minmax(200px,2fr) minmax(160px,1fr) 8px minmax(160px,1fr) auto; }
+  .field-grid { gap: var(--space-6); }
+  .form-field > label, .field-label { margin-bottom: var(--space-2); font-size: 13px; }
+  input:not([type=checkbox]):not([type=radio]), textarea, select { border-color: var(--line); border-radius: 6px; padding: var(--space-3) var(--space-4); }
+  .mat-mdc-form-field { --mat-form-field-container-height: 48px; --mat-form-field-container-vertical-padding: 12px; --mat-form-field-outlined-container-shape: 6px; }
+  .field-hint { margin-top: var(--space-2); line-height: 1.75; }
+  .status-filters { gap: var(--space-2); margin-bottom: var(--space-6); }
+  .status-filters button { min-height: 40px; padding: var(--space-2) var(--space-4); border-radius: 6px; }
+  .table-card { padding: 0; }
+  .table-toolbar { padding: var(--space-6); gap: var(--space-4); }
+  .table-scroll { overscroll-behavior-x: contain; }
+  .table-scroll table { min-width: 960px; }
+  app-admin-list .table-scroll table { min-width: 1088px; }
+  .table-scroll th { padding: var(--space-4); font-size: 13px; font-weight: 600; background: #f4f2f8; }
+  .table-scroll td { padding: var(--space-4); font-size: 14px; border-color: var(--line); }
+  .table-scroll tbody tr:hover { background: #faf9fd; }
+  .survey-name { line-height: 1.6; }
+  .survey-subtitle { margin-top: var(--space-2); }
+  .row-actions { gap: var(--space-2); }
+  .row-actions a, .row-actions button { min-height: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: 6px; background: #faf9fd; white-space: nowrap; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+  .row-actions a:hover, .row-actions button:hover { background: var(--mint); text-decoration: none; }
+  .pagination-row { padding: var(--space-4) var(--space-6); gap: var(--space-4); }
+  .pagination { gap: var(--space-2); }
+  .pagination button { min-width: 40px; width: 40px; height: 40px; }
+  .tabs { gap: var(--space-6); margin-bottom: var(--space-8); }
+  .tabs a, .tabs .disabled { padding: var(--space-4) var(--space-2); }
+  .editor-steps { gap: var(--space-2); padding: var(--space-2); margin-bottom: var(--space-8); border-radius: 8px; background: #eeebf5; }
+  .editor-steps button { padding: var(--space-3) var(--space-2); min-height: 48px; border-radius: 6px; }
+  .question-row { padding: var(--space-6) 0; }
+  .question-card, .question-editor { padding: var(--space-6); }
+  .question-heading { gap: var(--space-3); }
+  .question-heading h3 { font-size: 16px; line-height: 1.75; }
+  .segment-control { gap: var(--space-1); padding: var(--space-1); }
+  .segment-control button { padding: var(--space-2) var(--space-3); min-height: 40px; font-size: 12px; white-space: nowrap; }
+  .chart-layout { gap: var(--space-8); margin-top: var(--space-6); }
+  .legend-row { padding: var(--space-3) 0; }
+  .bar-row { margin-top: var(--space-6); }
+  .text-response { padding: var(--space-4); margin: var(--space-3) 0; background: #f8f7fc; border-color: var(--line); color: var(--ink); }
+  .answer-block { padding: var(--space-6) 0; }
+  .detail-grid { gap: var(--space-6); }
+  .form-footer { margin-top: var(--space-8); gap: var(--space-4); }
+  .account-page .form-field { margin-bottom: var(--space-6); }
+  .alert { padding: var(--space-4); border-radius: 6px; }
+  @media (max-width: 1023px) {
+    .container { padding: var(--space-8) var(--space-6) var(--space-12); }
+    .page-heading { gap: var(--space-6); flex-wrap: wrap; }
+    .search-grid { grid-template-columns: minmax(0,1fr) 8px minmax(0,1fr) minmax(112px,auto); }
+    .search-grid .search-name { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: var(--space-8) var(--space-4) var(--space-12); }
+    h1 { font-size: 26px; line-height: 1.5; }
+    .page-heading { gap: var(--space-4); margin-bottom: var(--space-6); align-items: flex-start; }
+    .page-heading > .actions { width: 100%; }
+    .lead { font-size: 14px; }
+    .card, .search-card, .question-card, .question-editor { padding: var(--space-4); }
+    .table-card { padding: 0; }
+    .metrics { grid-template-columns: minmax(0,1fr); gap: var(--space-3); margin-bottom: var(--space-6); }
+    .metric { padding: var(--space-4); min-height: 104px; }
+    .metric > div { flex: 1; }
+    .metric-label { margin-bottom: var(--space-2); }
+    .metric-value { font-size: 28px; }
+    .metric-note { font-size: 12px; }
+    .search-grid { grid-template-columns: minmax(0,1fr) 8px minmax(0,1fr); gap: var(--space-2); }
+    .field-grid, .detail-grid { grid-template-columns: minmax(0,1fr); gap: var(--space-6); }
+    .search-top { margin-bottom: var(--space-4); }
+    .table-toolbar { padding: var(--space-4); flex-wrap: wrap; align-items: flex-start; }
+    .table-toolbar > .actions { width: 100%; justify-content: space-between; }
+    .pagination-row { padding: var(--space-4); flex-wrap: wrap; gap: var(--space-3); }
+    .pagination button { min-width: 36px; width: 36px; height: 40px; }
+    .tabs { gap: var(--space-4); margin-bottom: var(--space-6); }
+    .tabs a, .tabs .disabled { padding: var(--space-3) var(--space-1); }
+    .editor-steps { gap: var(--space-1); padding: var(--space-1); margin-bottom: var(--space-6); }
+    .editor-steps button { padding: var(--space-3) var(--space-1); font-size: 12px; }
+    .chart-layout { grid-template-columns: minmax(0,1fr); gap: var(--space-6); }
+    .form-footer > .actions { width: 100%; gap: var(--space-2); justify-content: flex-end; }
+  }
+}

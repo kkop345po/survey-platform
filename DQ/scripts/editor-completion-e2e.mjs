@@ -1,0 +1,86 @@
+import {readFile,mkdir} from 'node:fs/promises';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.BASE_URL||'http://127.0.0.1:4200';
+const key=(await readFile('../backend/.local/admin.properties','utf8')).match(/^survey\.admin\.key=(.+)$/m)[1].trim();
+const browser=await chromium.launch({channel:'msedge',headless:true});
+let count=0,context,id;const errors=[];
+const check=(value,label)=>{if(!value)throw Error(label);console.log(`PASS ${++count}: ${label}`);};
+try{
+ context=await browser.newContext({viewport:{width:1440,height:1100}});
+ const headers={'X-Survey-Request':'1'};
+ const api=async(path,method='GET',data)=>{const response=await context.request.fetch(base+path,{method,headers,data});if(!response.ok())throw Error(`${method} ${path} ${response.status()}`);return (await response.json()).data;};
+ await api('/api/admin/session','POST',{key});
+ const source=await api('/api/admin/quizzes/36');
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const created=await api('/api/admin/quizzes','POST',{title:'QA-EDITOR-'+Date.now(),description:'本次主要功能回歸，完成後清除',startDate:today,endDate:today,published:false,version:null,
+  questions:source.questions.map(q=>({title:q.title,type:q.type,required:q.isRequired,options:q.options.map(o=>o.optionText)}))});
+ id=created.id;
+ // 從資料庫重新讀取基準，避免 MySQL 微秒精度與寫入回傳的奈秒表示差異。
+ const original=await api(`/api/admin/quizzes/${id}`);
+ const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
+ const confirm=async name=>{const dialog=page.getByRole('dialog');await dialog.waitFor();await dialog.getByRole('button',{name,exact:true}).click();await dialog.waitFor({state:'hidden'});};
+ await page.goto(base+`/admin/surveys/${id}/edit`);await page.locator('#survey-title').waitFor();
+ await page.getByRole('button',{name:'開啟日曆',exact:true}).first().click();
+ await page.getByRole('button',{name:'下個月',exact:true}).click();
+ await page.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+ await page.getByText('結束日期早於新的開始日期，已清除；請重新選擇結束日期。',{exact:true}).waitFor();
+ check(await page.getByRole('textbox',{name:'結束日期',exact:true}).inputValue()==='','moving start beyond end clears invalid end date');
+ await page.getByRole('button',{name:'下一步 →',exact:true}).click();
+ await page.getByText('請選擇開始與結束日期。',{exact:true}).waitFor();check(true,'cannot advance with missing end date');
+ await page.getByRole('button',{name:'開啟日曆',exact:true}).nth(1).click();
+ await page.locator('mat-calendar .mat-calendar-body-cell:not([disabled])').first().click();
+ check(await page.getByText('結束日期早於新的開始日期，已清除；請重新選擇結束日期。',{exact:true}).count()===0,'date warning clears after valid end selected');
+ await page.getByRole('button',{name:'下一步 →',exact:true}).click();
+ await page.locator('.question-row').first().waitFor();check(await page.locator('.question-row').count()===6,'same-day valid dates permit question design');
+ await page.locator('.question-row').first().getByRole('button',{name:'編輯',exact:true}).click();
+ await page.locator('#question-title').fill('尚未儲存的複選題');await page.locator('#question-type').selectOption('multiple');
+ await page.getByRole('checkbox',{name:'設為必填',exact:true}).uncheck();
+ await page.getByRole('textbox',{name:'選項 1',exact:true}).fill('編輯中的選項');
+ await page.getByRole('button',{name:'＋ 加入選項',exact:true}).click();
+ const optionCount=await page.locator('.option-editor').count();
+ await page.getByRole('textbox',{name:`選項 ${optionCount}`,exact:true}).fill('新選項');
+ await page.reload();await page.locator('#question-title').waitFor();
+ check(await page.locator('#question-title').inputValue()==='尚未儲存的複選題','unfinished question title survives refresh');
+ check(await page.locator('#question-type').inputValue()==='multiple'&&!await page.getByRole('checkbox',{name:'設為必填',exact:true}).isChecked(),'type and required state survive refresh');
+ check(await page.getByRole('textbox',{name:'選項 1',exact:true}).inputValue()==='編輯中的選項'&&await page.locator('.option-editor').count()===optionCount,'unfinished options survive refresh');
+ check(JSON.stringify(await api(`/api/admin/quizzes/${id}`))===JSON.stringify(original),'editing and refresh do not update MySQL');
+ await page.getByRole('button',{name:'03　預覽發布',exact:true}).click();
+ await page.getByText('請先加入或取消目前正在編輯的題目。',{exact:true}).waitFor();check(true,'unfinished edits cannot be silently skipped');
+ await page.getByRole('button',{name:'儲存題目變更',exact:true}).click();
+ await page.getByRole('checkbox',{name:'選取第 2 題',exact:true}).check();await page.getByRole('checkbox',{name:'選取第 4 題',exact:true}).check();
+ check(await page.getByRole('checkbox',{name:'選取全部題目',exact:true}).evaluate(e=>e.indeterminate),'partial question selection is indicated');
+ await page.getByRole('button',{name:/^移除選取題目/}).click();await confirm('取消');
+ check(await page.locator('.question-row').count()===6,'cancel batch removal retains all questions');
+ await page.getByRole('button',{name:/^移除選取題目/}).click();await confirm('移除選取題目');
+ check(await page.locator('.question-row').count()===4,'confirmed removal only removes selected questions');
+ check(JSON.stringify(await api(`/api/admin/quizzes/${id}`))===JSON.stringify(original),'batch removal remains session-only until save');
+ await page.reload();await page.locator('.question-row').first().waitFor();
+ check(await page.locator('.question-row').count()===4,'removed-question draft survives refresh');
+ await page.getByRole('checkbox',{name:'選取全部題目',exact:true}).check();
+ await page.waitForFunction(()=>document.querySelectorAll('.question-row input[type=checkbox]:checked').length===4);
+ check(await page.locator('.question-row input[type=checkbox]:checked').count()===4,'select all selects remaining questions');
+ await page.getByRole('checkbox',{name:'選取全部題目',exact:true}).uncheck();
+ await page.waitForFunction(()=>document.querySelectorAll('.question-row input[type=checkbox]:checked').length===0);
+ check(await page.locator('.question-row input[type=checkbox]:checked').count()===0,'select all can clear selection');
+ await page.getByRole('button',{name:'下移第 1 題',exact:true}).click();
+ await page.getByRole('button',{name:'下一步 →',exact:true}).click();
+ await page.getByRole('button',{name:'僅儲存草稿',exact:true}).click();await confirm('儲存草稿');await page.waitForURL(base+'/admin');
+ const saved=await api(`/api/admin/quizzes/${id}`);
+ check(saved.questions.length===4&&saved.version===original.version+1,'save atomically persists draft changes');
+ check(saved.questions[0].title===original.questions[2].title&&saved.questions[1].title==='尚未儲存的複選題','question ordering is persisted');
+ check(saved.questions[1].type==='MULTIPLE'&&!saved.questions[1].isRequired&&saved.questions[1].options[0].optionText==='編輯中的選項','edited options and flags persist');
+ check(saved.startDate===saved.endDate&&saved.startDate>today,'new dates persist correctly');
+ // 新增一題但尚未加入，重新整理仍可繼續；取消不應留下未完成題目。
+ await page.goto(base+`/admin/surveys/${id}/edit`);await page.getByRole('button',{name:'02　題目設計',exact:true}).click();
+ await page.getByRole('button',{name:'＋ 新增題目',exact:true}).click();await page.locator('#question-title').fill('未加入的新題目');
+ await page.reload();await page.locator('#question-title').waitFor();check(await page.locator('#question-title').inputValue()==='未加入的新題目','unfinished new question also restored');
+ await page.getByRole('button',{name:'取消題目編輯',exact:true}).click();await page.reload();await page.locator('.question-row').first().waitFor();
+ check(await page.locator('#question-title').count()===0&&await page.locator('.question-row').count()===4,'cancelled question is not restored');
+ await page.setViewportSize({width:390,height:844});check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile bulk controls fit viewport');
+ await mkdir('tmp/editor-completion-e2e',{recursive:true});await page.screenshot({path:'tmp/editor-completion-e2e/questions-mobile.png',fullPage:true});
+ check(errors.length===0,'no browser runtime errors');console.log(`ALL ${count} EDITOR COMPLETION CHECKS PASSED`);
+}finally{
+ if(id&&context){const response=await context.request.get(base+`/api/admin/quizzes/${id}`);const q=(await response.json()).data;
+  const removed=await context.request.delete(base+`/api/admin/quizzes/${id}?version=${q.version}`,{headers:{'X-Survey-Request':'1'}});if(!removed.ok())throw Error('Temporary fixture cleanup failed');console.log('Only temporary editor questionnaire removed.');}
+ await browser.close();
+}

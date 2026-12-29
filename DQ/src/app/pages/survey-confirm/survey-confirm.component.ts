@@ -1,0 +1,28 @@
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SurveyStore } from '../../core/survey-store';
+import { FillDraft, Survey, statusOf, validateAnswers } from '../../core/models';
+import { Feedback } from '../../shared/ui';
+import { AnswerSummaryComponent } from '../../shared/answer-summary';
+@Component({ selector: 'app-survey-confirm', imports: [RouterLink, AnswerSummaryComponent], templateUrl: './survey-confirm.component.html' })
+export class SurveyConfirmComponent {
+  readonly store = inject(SurveyStore); readonly ui = inject(Feedback); readonly router = inject(Router);
+  id = 0; draft: FillDraft | null = null; error = ''; busy = false;
+  constructor() { inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params => { this.id = Number(params.get('id')); this.draft = this.store.draft(this.id); this.error = ''; }); }
+  get survey(): Survey | undefined { const s = this.store.survey(this.id); return s?.published ? s : undefined; }
+  get blocked(): string {
+    const s = this.survey; if (!s || statusOf(s) !== '進行中') return '問卷不存在或目前不開放填寫。';
+    if (!this.draft) return '還沒有可確認的填寫內容，請先完成問卷。';
+    if (this.draft.version !== s.updatedAt) return '問卷內容已更新，請回到填寫頁重新確認。';
+    return validateAnswers(s, this.draft.respondent, this.draft.answers);
+  }
+  async edit(): Promise<void> { if (await this.ui.ask('返回修改內容？', '剛才填寫的內容會完整保留。', '返回修改')) void this.router.navigate(['/surveys', this.id, 'fill']); }
+  async submit(): Promise<void> {
+    if (this.busy || this.blocked || !this.draft) return;
+    if (!await this.ui.ask('確認送出這份問卷？', '送出後將無法修改，同一個 Email 也不能再次填寫這份問卷。', '送出問卷')) return;
+    this.busy = true;
+    try { await this.store.submit(this.draft); await this.router.navigate(['/']); this.ui.toast('問卷已成功送出，謝謝你分享想法！'); }
+    catch (e) { this.error = (e as Error).message; this.busy = false; }
+  }
+}

@@ -1,0 +1,22 @@
+import { TestBed } from '@angular/core/testing';
+import { DATABASE_KEY, SurveyStore } from './survey-store';
+import { FillDraft, Survey, dateKey } from './models';
+
+describe('SurveyStore business rules', () => {
+  let store: SurveyStore;
+  beforeEach(() => { localStorage.setItem('dq.datasource','demo'); localStorage.removeItem(DATABASE_KEY); sessionStorage.clear(); TestBed.configureTestingModule({}); store = TestBed.inject(SurveyStore); });
+  afterEach(() => { localStorage.removeItem(DATABASE_KEY); sessionStorage.clear(); });
+  function draft(email = 'learner@example.com'): FillDraft { const s = store.survey(2)!; return { surveyId: 2, version: s.updatedAt, respondent: { name: '測試', phone: '0912345678', email, age: null }, answers: { satisfaction: 'excellent', topics: ['practice','materials'], feedback: '測試回答' } }; }
+  function newSurvey(): Survey { return { id: 0, name: '測試問卷', description: '說明', startDate: dateKey(), endDate: dateKey(), published: false, updatedAt: '', questions: [{ id: 'question', title: '問題', required: true, type: 'single', options: [{ id: 'a', label: '甲' }, { id: 'b', label: '乙' }] }] }; }
+  it('stores multi-select answers using semicolons and normalizes email', async () => { const result = await store.submit(draft(' LEARNER@EXAMPLE.COM ')); expect(result.answers['topics']).toBe('practice;materials'); expect(result.respondent.email).toBe('learner@example.com'); expect(store.responses(2)[0].id).toBe(result.id); });
+  it('rejects duplicate email at final submit, including case and spaces', async () => { await store.submit(draft()); await expectAsync(store.submit(draft(' LEARNER@EXAMPLE.COM '))).toBeRejectedWithError(/已經填寫/); });
+  it('rejects missing required answers and invalid age', async () => { const value = draft(); value.answers['topics'] = []; await expectAsync(store.submit(value)).toBeRejectedWithError(/請回答/); value.answers['topics'] = ['practice']; value.respondent.age = 2.5; await expectAsync(store.submit(value)).toBeRejectedWithError(/年齡/); });
+  it('blocks direct submissions to upcoming and ended surveys', async () => { const value = draft(); value.surveyId = 3; value.version = store.survey(3)!.updatedAt; await expectAsync(store.submit(value)).toBeRejectedWithError(/不開放/); value.surveyId = 1; await expectAsync(store.submit(value)).toBeRejectedWithError(/不開放/); });
+  it('rejects stale drafts without writing any response', async () => { const value = draft(); value.version = 'stale'; const count = store.responses(2).length; await expectAsync(store.submit(value)).toBeRejectedWithError(/已更新/); expect(store.responses(2).length).toBe(count); });
+  it('saves drafts and never reuses a deleted survey ID', async () => { const first = await store.saveSurvey(newSurvey(), null); expect(first.published).toBeFalse(); await store.deleteSurveys([first.id]); const second = await store.saveSurvey(newSurvey(), null); expect(second.id).toBeGreaterThan(first.id); });
+  it('protects active and ended surveys from edits and deletion', async () => { await expectAsync(store.deleteSurveys([2])).toBeRejectedWithError(/只能刪除/); const s = store.survey(2)!; await expectAsync(store.saveSurvey(s,s.updatedAt)).toBeRejectedWithError(/已開始/); });
+  it('keeps incomplete respondent data in session, not response records', () => { const value = draft(); const count = store.responses(2).length; store.saveDraft(value); expect(store.draft(2)?.respondent.email).toBe(value.respondent.email); expect(store.responses(2).length).toBe(count); store.clearDraft(2); expect(store.draft(2)).toBeNull(); });
+  it('does not report saved data when persistent storage fails', async () => { const oldCount = store.db().surveys.length; spyOn(Storage.prototype,'setItem').and.throwError('quota'); await expectAsync(store.saveSurvey(newSurvey(),null)).toBeRejectedWithError(/無法儲存/); expect(store.db().surveys.length).toBe(oldCount); });
+  it('rejects malformed session answer values before rendering', () => { const value = draft(); sessionStorage.setItem('dq.fill.2',JSON.stringify({ ...value, answers: { satisfaction: 123 } })); expect(store.draft(2)).toBeNull(); expect(store.warning()).toContain('格式不正確'); });
+  it('serializes concurrent final submissions and rejects the duplicate', async () => { const values = await Promise.allSettled([store.submit(draft()),store.submit(draft())]); expect(values.filter(v => v.status === 'fulfilled').length).toBe(1); expect(values.filter(v => v.status === 'rejected').length).toBe(1); });
+});

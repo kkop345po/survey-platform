@@ -1,0 +1,10 @@
+<div class="container narrow"><a class="back-link" routerLink="/">← 返回問卷列表</a>
+@if (!blocked && survey && draft) {
+  <header class="survey-heading"><span class="eyebrow">送出之前・再確認一次</span><h1>再看一眼，確認你的想法。</h1><p class="lead">{{ survey.name }}</p></header>
+  <div class="stepper"><span class="stepper-item active"><span class="stepper-number">✓</span>填寫問卷</span><span class="step-line"></span><span class="stepper-item active"><span class="stepper-number">2</span>確認內容</span><span class="step-line"></span><span class="stepper-item"><span class="stepper-number">3</span>完成送出</span></div>
+  <p class="alert info">這是唯讀確認頁。需要調整內容時，請按「返回修改」；按下確認送出後才會儲存作答。</p>
+  <app-answer-summary [survey]="survey" [respondent]="draft.respondent" [answers]="draft.answers"></app-answer-summary>
+  @if (error) { <p class="alert" role="alert">{{ error }} @if(error.includes('登入')){<a routerLink="/member/login" [queryParams]="{returnUrl:'/surveys/'+id+'/confirm'}">重新登入，保留作答</a>}</p> }
+  <div class="form-footer"><span class="muted">你的每一份回饋，都讓我們更進一步。</span><div class="actions"><button class="button secondary" [disabled]="busy" (click)="edit()">← 返回修改</button><button class="button" [disabled]="busy" (click)="submit()">{{ busy ? '送出中…' : '確認送出 ✓' }}</button></div></div>
+} @else { <section class="card notice-box"><h1>暫時無法確認作答</h1><p>{{ blocked }}</p><a class="button" [routerLink]="survey ? ['/surveys',id,'fill'] : ['/']">{{ survey ? '返回填寫頁' : '返回問卷列表' }}</a></section> }
+</div>

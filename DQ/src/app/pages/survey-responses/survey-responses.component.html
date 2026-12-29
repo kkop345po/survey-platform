@@ -1,0 +1,14 @@
+<div class="container"><a class="back-link" routerLink="/admin">← 返回管理工作台</a>
+@if(survey && store.canViewResults(id)) {
+<div class="page-heading"><div><span class="eyebrow">回饋紀錄・聽見每一個聲音</span><h1>{{ survey.name }}</h1><p class="lead">共收到 {{ store.isServer ? (survey.responseCount ?? total) : store.responses(id).length }} 份回饋，最新的作答顯示在最上方。</p></div><span class="readonly-label">回饋紀錄 · 唯讀</span></div><app-admin-tabs [id]="id"></app-admin-tabs>
+<section class="card search-card"><label><span class="field-label">尋找填寫紀錄</span><input type="search" aria-label="搜尋填答者" maxlength="254" placeholder="輸入姓名或電子郵件…" [(ngModel)]="keyword" (ngModelChange)="search()"></label></section>
+<section class="card" style="padding:18px 22px;margin-bottom:20px"><div class="actions"><label class="checkbox-label"><input type="checkbox" [(ngModel)]="includeIdentity" [disabled]="exporting">包含姓名、手機、電子郵件及年齡</label><button class="button secondary small" [disabled]="exporting || loading || !total || !!error" (click)="exportCsv()">{{ exporting ? '匯出中…' : '匯出作答 CSV' }}</button></div><p class="field-hint" style="margin:10px 0 0">匯出全部符合搜尋條件的紀錄，包含所有分頁，每次最多 5,000 筆；預設不包含基本資料欄位，文字回答仍保留原文。</p>@if(exportError){<p class="alert" role="alert">{{exportError}}</p>}</section>
+@if(error){<div class="alert" role="alert">{{error}} <button class="text-link" (click)="load()">重試載入</button></div>}
+<section class="card table-card"><div class="table-toolbar"><h2>填寫回饋 <span class="muted"> / {{ total }}</span></h2><select aria-label="每頁筆數" [(ngModel)]="size" (ngModelChange)="changeSize()"><option [ngValue]="5">每頁 5 筆</option><option [ngValue]="10">每頁 10 筆</option><option [ngValue]="20">每頁 20 筆</option></select></div>
+@if(loading){<p class="empty" role="status">正在載入填寫紀錄…</p>}
+@else if(!error){<div class="table-scroll" tabindex="0" role="region" aria-label="填寫回饋列表，可左右捲動"><table><thead><tr><th>填寫編號</th><th>姓名</th><th>電子郵件</th><th>填寫時間</th><th>詳情</th></tr></thead><tbody>
+@for(r of rows; track r.id) { <tr><td class="survey-id">#{{ r.id.toString().padStart(3,'0') }}</td><td>{{ r.name }} @if(r.demo) { <span class="demo-tag">示範</span> }</td><td class="muted">{{ r.email }}</td><td class="date-cell">{{ formatTime(r.submittedAt) }}</td><td><a class="result-link" [routerLink]="['/admin/surveys',id,'responses',r.id]">查看內容 ↗</a></td></tr> } @empty { <tr><td colspan="5" class="empty"><span class="empty-symbol">◎</span><h2>{{ keyword ? '沒有符合的填寫紀錄' : '還沒有收到回饋' }}</h2><p>{{ keyword ? '試試其他姓名或電子郵件。' : '問卷收到作答後，會顯示在這裡。' }}</p></td></tr> }
+</tbody></table></div><app-pagination [page]="page" [size]="size" [total]="total" (change)="changePage($event)"></app-pagination>}
+</section>
+} @else { <section class="card notice-box"><h1>回饋尚未開放</h1><p>問卷進行中或已結束時，才可查看填寫紀錄。</p><a class="button" routerLink="/admin">返回管理工作台</a></section> }
+</div>

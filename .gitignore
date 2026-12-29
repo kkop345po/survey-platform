@@ -1,0 +1,49 @@
+# Local credentials, databases, exports and private backups
+.local/
+.env
+.env.*
+!.env.example
+**/.local/
+**/application-local.properties
+**/application-local.yml
+**/application-local.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.dump
+*.sql.gz
+*.sql.zip
+*.csv
+*.pdf
+
+# Dependencies, generated output and test artifacts
+node_modules/
+.angular/
+.gradle/
+build/
+dist/
+tmp/
+out-tsc/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# Local editor, automation and internal working notes
+.vscode/
+.idea/
+.codex/
+.agents/
+DQ/docs/superpowers/
+HELP.md
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# The Gradle wrapper is required to build a fresh clone
+!backend/gradle/wrapper/gradle-wrapper.jar

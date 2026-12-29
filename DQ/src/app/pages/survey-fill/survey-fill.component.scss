@@ -1,0 +1,57 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f6f8;
+  color: #263238;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+}
+
+.fill-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+a {
+  color: #315f9c;
+}
+
+* { box-sizing: border-box; }
+.back-link { display: inline-block; margin-bottom: 24px; }
+.survey-header { margin-bottom: 28px; }
+.eyebrow { color: #315f9c; font-size: 14px; margin: 0 0 8px; }
+h1 { margin: 0 0 16px; font-size: 30px; line-height: 1.4; overflow-wrap: anywhere; }
+h2 { margin: 0 0 12px; font-size: 22px; }
+.survey-dates, .form-hint, .field-hint { color: #576574; line-height: 1.6; }
+.survey-dates { font-size: 14px; }
+.description { line-height: 1.8; white-space: pre-wrap; }
+.form-card, .notice { padding: 28px; border: 1px solid #d7dce2; border-radius: 10px; background: white; }
+.form-hint { margin: 0 0 28px; font-size: 14px; }
+.field { margin-bottom: 22px; }
+label { display: block; margin-bottom: 9px; font-weight: 600; }
+.required, .optional { margin-left: 8px; font-size: 12px; font-weight: 400; }
+.required { color: #b3261e; }
+.optional { color: #576574; }
+input { width: 100%; min-width: 0; padding: 12px; border: 1px solid #aab5c1; border-radius: 5px; background: white; color: inherit; font: inherit; }
+input::placeholder { color: #6a7580; }
+input:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid #315f9c; outline-offset: 3px; }
+input[aria-invalid="true"] { border-color: #b3261e; }
+.field-hint { margin: 7px 0 0; font-size: 13px; }
+.field-error { color: #b3261e; font-size: 14px; line-height: 1.5; }
+.field-error:not(:empty) { margin-top: 6px; }
+.validation-summary { color: #b3261e; line-height: 1.6; }
+.success-message { padding: 14px; border-radius: 5px; background: #ddf3e5; color: #21603b; line-height: 1.6; }
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
+.cancel-button, .primary-button { display: inline-flex; align-items: center; justify-content: center; padding: 11px 20px; border: 1px solid #315f9c; border-radius: 5px; font: inherit; cursor: pointer; text-decoration: none; }
+.cancel-button { color: #315f9c; background: white; }
+.primary-button { color: white; background: #315f9c; }
+.primary-button:hover { background: #244a7b; }
+.cancel-button:hover { background: #eef2f8; }
+.notice p { margin-bottom: 0; line-height: 1.7; }
+
+@media (max-width: 600px) {
+  .fill-page { padding: 24px 16px 40px; }
+  .form-card, .notice { padding: 20px 16px; }
+  h1 { font-size: 25px; }
+  .form-actions { flex-direction: column-reverse; }
+}

@@ -1,0 +1,44 @@
+import { readFile, mkdir } from 'node:fs/promises';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const fixtures = JSON.parse(await readFile(process.env.QUERY_FIXTURES || '../backend/.local/query-fixtures.json','utf8'));
+const base = process.env.BASE_URL || 'http://127.0.0.1:4201';
+const output = process.env.E2E_OUTPUT || 'tmp/mysql-e2e'; await mkdir(output,{recursive:true});
+const browser = await chromium.launch({channel:'msedge',headless:true});
+let checks=0;const errors=[];
+const check=(value,name)=>{if(!value)throw Error(name);console.log(`PASS ${++checks}: ${name}`);};
+try {
+ const context=await browser.newContext({viewport:{width:1440,height:1100}});
+ await context.addInitScript(()=>{
+  localStorage.setItem('dq.frontend.v1',JSON.stringify({version:1,surveys:[{id:999,name:'LOCAL-ONLY 問卷',description:'應與 MySQL 分開',startDate:'2020-01-01',endDate:'2099-12-31',published:true,questions:[],updatedAt:'local'}],responses:[],nextSurveyId:1000,nextResponseId:1}));
+ });
+ const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base+'/');await page.getByRole('link',{name:`MySQL 串接驗證 qa-${fixtures.tag}`,exact:true}).waitFor();
+ check(await page.locator('.workspace-tag').innerText()==='MySQL 資料','default source is MySQL');
+ check(await page.locator('tbody tr').count()===2,'published MySQL rows rendered');
+ check(await page.getByText('LOCAL-ONLY 問卷',{exact:true}).count()===0,'browser local data is not mixed into database results');
+ check(await page.getByText(`不公開草稿 qa-${fixtures.tag}`,{exact:true}).count()===0,'unpublished database quiz stays hidden');
+ await page.screenshot({path:`${output}/01-mysql-list.png`,fullPage:true});
+ await page.getByRole('link',{name:`MySQL 串接驗證 qa-${fixtures.tag}`,exact:true}).click();await page.waitForURL(`**/surveys/${fixtures.quizId}/fill`);
+ await page.getByRole('heading',{name:'你是否喜歡這份問卷',exact:false}).waitFor();
+ check(await page.getByRole('radio').count()===2 && await page.getByRole('checkbox').count()===2,'MySQL questions and options mapped to existing form controls');
+ check(await page.getByRole('button',{name:'下一步，確認內容 →'}).isEnabled(),'MySQL questionnaire can continue to confirmation');
+ await page.locator('#respondent-name').fill('暫存測試');await page.reload();await page.locator('#respondent-name').waitFor();check(await page.locator('#respondent-name').inputValue()==='暫存測試','direct route and MySQL-specific draft survive reload');
+ await page.screenshot({path:`${output}/02-mysql-detail.png`,fullPage:true});
+ await page.goto(`${base}/surveys/${fixtures.quizId}/results`);await page.locator('.pie').waitFor();
+ check((await page.locator('.legend').innerText()).includes('100%'),'real aggregate pie chart renders');
+ check(await page.getByText('僅供串接驗證的文字回答',{exact:true}).count()===1,'anonymous text answer loaded from MySQL');
+ const raw=await (await page.request.get(`${base}/api/quizzes/${fixtures.quizId}/statistics`)).text();
+ check(!raw.includes('@example.com') && !raw.includes('0912345678') && !raw.includes('自動測試用姓名'),'public statistics expose no respondent identity');
+ await page.screenshot({path:`${output}/03-mysql-statistics.png`,fullPage:true});
+ await page.goto(`${base}/surveys/${fixtures.draftId}/fill`);await page.getByRole('heading',{name:'找不到問卷',exact:true}).waitFor();check(true,'unpublished direct URL is unavailable');
+ await page.goto(base+'/');await page.getByRole('button',{name:'切換本機示範',exact:true}).click();await page.getByRole('link',{name:'LOCAL-ONLY 問卷',exact:true}).waitFor();
+ check(await page.locator('tbody tr').count()===1,'explicit demo switch restores only preserved local data');
+ await page.getByRole('button',{name:'切換 MySQL',exact:true}).click();await page.getByRole('link',{name:`MySQL 串接驗證 qa-${fixtures.tag}`,exact:true}).waitFor();check(await page.locator('tbody tr').count()===2,'switch back reloads MySQL without altering local records');
+ await page.setViewportSize({width:390,height:844});check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'MySQL source controls and table fit mobile width');
+ await page.screenshot({path:`${output}/04-mysql-mobile.png`,fullPage:true});
+ await page.route('**/api/quizzes?*',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({success:false,message:'測試：後端暫時無法查詢',data:null})}));
+ await page.getByRole('button',{name:'重新載入',exact:true}).click();await page.getByRole('alert').filter({hasText:'測試：後端暫時無法查詢'}).waitFor();
+ check(await page.getByText('LOCAL-ONLY 問卷',{exact:true}).count()===0,'server failure does not silently fall back to demo records');
+ check(errors.length===0,'no browser runtime errors: '+errors.join(';'));
+ console.log(`ALL ${checks} MYSQL BROWSER CHECKS PASSED`);
+} finally {await browser.close();}
