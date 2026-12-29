@@ -26,7 +26,7 @@ try {
   await page.locator('mat-calendar').waitFor(); assert(!(await page.locator('mat-calendar').innerText()).includes('December'), 'calendar uses Chinese locale');
   // Material ignores Escape while its opening animation is in progress.
   await page.waitForFunction(()=>{const panel=document.querySelector('mat-datepicker-content');return panel?.classList.contains('mat-datepicker-content-animations-enabled') && !panel.classList.contains('mat-datepicker-content-animating') && panel.contains(document.activeElement);});
-  await page.keyboard.press('Escape'); await page.locator('mat-calendar').waitFor({state:'hidden'});
+  await page.locator('.cdk-overlay-backdrop').click(); await page.locator('mat-calendar').waitFor({state:'hidden'});
   await snapshot('01-public-list');
   await goto('/surveys/3/fill'); await page.getByRole('heading', { name: '目前無法填寫' }).waitFor(); assert(await page.locator('form').count() === 0, 'upcoming fill URL blocked');
   await goto('/surveys/1/fill'); await page.getByText('這份問卷已結束，現在可以查看統計結果。').waitFor(); assert(true, 'ended fill URL blocked');
@@ -47,7 +47,7 @@ try {
   await button('＋ 新增題目').click(); await page.locator('#question-title').fill('想補充的建議'); await page.locator('#question-type').selectOption('text'); await page.getByRole('checkbox', { name: '設為必填' }).uncheck(); await button('加入題目').click();
   await page.waitForFunction(()=>document.querySelectorAll('.question-row').length===3);
   assert(await page.locator('.question-row').count() === 3, 'three dynamic question types can be added');
-  await page.locator('.question-row').first().getByRole('button', { name: '編輯', exact: true }).click(); await page.locator('#question-title').fill('你會推薦這個工具嗎？'); await button('儲存題目變更').click(); assert((await page.locator('.question-row').first().innerText()).includes('你會推薦'), 'question edit updates its title');
+  await page.locator('.question-row').first().getByRole('button', { name: '編輯', exact: true }).click(); await page.locator('#question-title').fill('你會推薦這個工具嗎？'); await button('儲存題目變更').click(); await page.locator('.question-editor').waitFor({ state: 'hidden' }); await page.waitForFunction(() => document.querySelector('.question-row h3')?.textContent?.includes('你會推薦這個工具嗎？')); assert((await page.locator('.question-row').first().innerText()).includes('你會推薦'), 'question edit updates its title');
   await button('下一步 →').click(); await page.getByText('請確認標題、日期與題目內容。可以先儲存為草稿，準備好後再發布。').waitFor(); await snapshot('03-editor-preview');
   await button('僅儲存草稿').click(); await confirm('儲存草稿'); await page.waitForURL('**/admin');
   let data = await db(); const id = data.surveys.find(s => s.name === '端到端測試問卷').id;

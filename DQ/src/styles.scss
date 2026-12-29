@@ -18,3 +18,31 @@
 
 // Shared layout rhythm and responsive content alignment.
 @include layout.apply;
+/* Editorial reading pages share the management palette and mobile wrapping. */
+.survey-heading { padding-bottom:24px; border-bottom:2px solid var(--ink); margin-bottom:32px; }
+.survey-heading h1 { overflow-wrap:anywhere; }
+.stepper { background:var(--mint); border-radius:0; }
+.option-card:has(input:checked) { background:#eee0d1; border-color:var(--teal); }
+.respondent-summary dd,.legend-row,.question-heading,.description { overflow-wrap:anywhere; min-width:0; }
+@media(max-width:600px) {
+ .stepper { gap:8px; padding:16px 10px; flex-wrap:wrap; }
+ .stepper-item { min-width:0; font-size:12px; gap:4px; }
+ .step-line { flex:0 1 12px; }
+ .chart-layout > * { min-width:0; max-width:100%; }
+ .pie { max-width:100%; }
+ .form-actions,.page-actions { flex-wrap:wrap; }
+}
+/* Editorial hierarchy: serif headlines, lining figures, space between sections. */
+.metric-value { font-family:'Segoe UI',Arial,sans-serif; font-variant-numeric:lining-nums tabular-nums; font-weight:400; letter-spacing:-.04em; line-height:1.1; }
+.metric { border-right:0; }
+.metrics { column-gap:32px; }
+.card .section-title,.question-heading { border-bottom:0; padding-bottom:0; }
+.respondent-summary { border-bottom:0; }
+.legend-row { border-bottom:0; }
+.text-response { border:0; border-left:2px solid var(--line); background:transparent; }
+.survey-heading { border-bottom:0; padding-bottom:8px; }
+.card { border-color:transparent; }
+.table-card { border-color:var(--line); }
+.question-heading h2,.section-title { font-family:'Noto Serif TC','PMingLiU','Songti TC',serif; font-weight:400; line-height:1.5; }
+@media(min-width:1024px) { .container.narrow .card { padding:32px; margin-bottom:32px; } }
+@media(max-width:600px) { .metrics { column-gap:12px; } .metric-value { font-size:32px; } }

@@ -121,8 +121,8 @@
   .page-heading { padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 32px; }
   .page-heading .lead { max-width: 68ch; margin-top: 16px; }
   .card { background: #fffdf8; border-radius: 0; box-shadow: none; }
-  .search-card { background: transparent; padding: 24px 0; border: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); }
-  .metrics { border: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; }
+  .search-card { background: transparent; padding: 24px 0; border: 0; border-top: 0; border-bottom: 0; }
+  .metrics { border: 0; border-top: 0; border-bottom: 0; border-radius: 0; background: transparent; }
   .metric { background: transparent; padding: 24px; min-height: 140px; }
   .metric:first-child { padding-left: 0; }
   .metric-value { font-family: Georgia, 'Times New Roman', serif; font-size: 44px; font-weight: 400; }

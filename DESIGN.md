@@ -61,3 +61,5 @@ spacing:
 ## Do's and Don'ts
 
 沿用 Angular 19、SCSS 與現有 Material 日期元件。先閱讀本文件，再做局部修整；不套用別的 React UI 框架。尊重 reduced-motion。保留資料與權限。根據實際畫面及測試驗證，不因安裝 skills 就宣稱自動改善或完整合規。
+
+數字採 Segoe UI／Arial 的等高數字與等寬數字設定，避免 Georgia 舊式數字高低不齊。編輯排版以明體標題、黑體內文、無襯線數字建立三層資訊層次；區塊優先用留白，不重複堆疊邊框。表格仍保留辨識資料列所需的細線。
