@@ -32,6 +32,8 @@ public class AccountController {
     public ApiResponse<Profile> update(@Valid @RequestBody Update input,HttpServletRequest request){var a=accounts.update(sessions.require(request).getId(),input);sessions.establish(request,a);return ApiResponse.ok(AccountService.view(a));}
     @GetMapping("/api/member/submissions")
     public ApiResponse<PageResult<History>> history(HttpServletRequest request,@RequestParam(defaultValue="") String keyword,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="10") int size){return ApiResponse.ok(accounts.history(sessions.require(request).getId(),keyword,page,size));}
+    @GetMapping("/api/member/participation")
+    public ApiResponse<java.util.List<Long>> participation(HttpServletRequest request,@RequestParam java.util.List<Long> ids){return ApiResponse.ok(accounts.participation(sessions.require(request),ids));}
     @GetMapping("/api/member/submissions/{id}")
     public ApiResponse<OwnDetail> ownDetail(@PathVariable Long id,HttpServletRequest request){return ApiResponse.ok(accounts.ownDetail(sessions.require(request).getId(),id));}
 }

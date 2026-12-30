@@ -13,6 +13,9 @@ public interface QuizSubmissionRepository extends JpaRepository<QuizSubmission, 
     org.springframework.data.domain.Page<HistoryItem> memberHistory(@Param("id") Long id,@Param("pattern") String pattern,org.springframework.data.domain.Pageable pageable);
     interface HistoryItem {Long getId();Long getQuizId();String getTitle();java.time.LocalDateTime getSubmittedAt();}
     long countByQuizId(Long quizId);
+    long countByQuizIdAndMemberId(Long quizId,Long memberId);
+    @Query("select distinct s.quizId from QuizSubmission s where s.quizId in :ids and (s.memberId = :memberId or lower(trim(s.email)) = :email)")
+    List<Long> participated(@Param("ids") Collection<Long> ids,@Param("memberId") Long memberId,@Param("email") String email);
     @Query("select count(s) from QuizSubmission s where s.quizId = :id and lower(trim(s.email)) = :email")
     long countEmail(@Param("id") Long id, @Param("email") String email);
     @Query("select s.quizId as quizId, count(s) as total from QuizSubmission s where s.quizId in :ids group by s.quizId")

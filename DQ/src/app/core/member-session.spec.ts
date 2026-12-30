@@ -17,4 +17,20 @@ describe('Member session isolation',()=>{
     const store=TestBed.inject(SurveyStore);const draft={surveyId:15,version:'v',respondent:{name:'會員甲',phone:'0912345678',email:'a@example.com',age:null},answers:{}};
     member.profile.set(profile);store.saveDraft(draft);member.profile.set({...profile,id:2,name:'會員乙'});expect(store.draft(15)).toBeNull();member.profile.set(null);expect(store.draft(15)).toBeNull();member.profile.set(profile);expect(store.draft(15)?.respondent.email).toBe('a@example.com');
   });
+  it('loads private participation once and distinguishes checked from submitted quizzes',async()=>{
+    member.profile.set(profile);const loading=member.checkParticipation([8,7,7]);
+    http.expectOne(r=>r.url==='/api/member/participation'&&r.params.getAll('ids')?.join(',')==='7,8').flush({success:true,data:[7]});await loading;
+    expect(member.submittedQuizIds().has(7)).toBeTrue();expect(member.submittedQuizIds().has(8)).toBeFalse();expect(member.checkedQuizIds().has(8)).toBeTrue();
+    await member.checkParticipation([7,8]);http.expectNone(r=>r.url==='/api/member/participation');
+  });
+  it('does not expose a previous members late participation response',async()=>{
+    member.profile.set(profile);const first=member.checkParticipation([7]);const stale=http.expectOne(r=>r.url==='/api/member/participation');
+    member.profile.set({...profile,id:2,email:'b@example.com'});const second=member.checkParticipation([7]);http.expectOne(r=>r.url==='/api/member/participation').flush({success:true,data:[]});await second;
+    stale.flush({success:true,data:[7]});await first;expect(member.submittedQuizIds().size).toBe(0);expect(member.checkedQuizIds().has(7)).toBeTrue();
+  });
+  it('keeps a successful response marked and clears private status on logout',async()=>{
+    member.profile.set(profile);const loading=member.checkParticipation([7]);const stale=http.expectOne(r=>r.url==='/api/member/participation');
+    member.markSubmitted(7);stale.flush({success:true,data:[]});await loading;expect(member.submittedQuizIds().has(7)).toBeTrue();
+    const logout=member.logout();http.expectOne('/api/member/session').flush({success:true,data:{authenticated:false,account:null}});await logout;expect(member.submittedQuizIds().size).toBe(0);expect(member.checkedQuizIds().size).toBe(0);
+  });
 });

@@ -94,7 +94,7 @@ public class QuizWriteService {
         version(quiz,input.version());
         String email=input.email().trim().toLowerCase(Locale.ROOT);
         if (!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) bad("請填寫有效的電子郵件地址。");
-        if (submissions.countEmail(id,email)>0) conflict("這個 Email 已經填寫過這份問卷，請勿重複送出。");
+        if (submissions.countEmail(id,email)>0 || (memberId!=null && submissions.countByQuizIdAndMemberId(id,memberId)>0)) conflict("這個 Email 或會員已經填寫過這份問卷，請勿重複送出。");
         var rows=questions.findByQuizIdOrderByQuestionNoAsc(id);
         Map<Long,Answer> supplied=new HashMap<>();
         Set<Long> validQuestions=new HashSet<>(rows.stream().map(Question::getId).toList());

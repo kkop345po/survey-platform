@@ -186,6 +186,7 @@ export class SurveyStore {
       const receipt=await this.api.submit(draft,survey,this.member.profile()?.id);
       if(generation!==this.sourceGeneration || !this.isServer)throw new Error('資料來源已切換，請回到 MySQL 確認送出結果。');
       this.clearDraft(draft.surveyId);this.aggregates.update(all=>{const next={...all};delete next[draft.surveyId];return next;});
+        this.member.markSubmitted(draft.surveyId);
       this.state.update(db=>({...db,surveys:db.surveys.map(s=>s.id===draft.surveyId?{...s,responseCount:(s.responseCount??0)+1}:s)}));
       return {id:receipt.submissionId,surveyId:receipt.quizId,submittedAt:receipt.submittedAt,respondent:draft.respondent,answers:{}};
     } catch(error){throw writeError(error);}

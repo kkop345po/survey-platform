@@ -1,11 +1,11 @@
 <a class="skip-link" href="#main-content">跳至主要內容</a>
 <header class="app-header"><div class="header-inner">
   <a class="brand" routerLink="/" aria-label="問卷平台首頁"><span class="brand-icon"><svg viewBox="0 0 28 28" width="27" height="27" fill="none" aria-hidden="true"><rect x="4" y="4" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.7"/><path d="m9 14 3.5 3.5L20 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>問卷平台</span></a>
-  <nav aria-label="主要導覽"><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">問卷探索</a><a routerLink="/admin" routerLinkActive="active">管理工作台</a></nav>
+  <nav aria-label="主要導覽"><a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact:true}">問卷探索</a><a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">管理工作台</a></nav>
 
 </div></header>
 @if(store.isServer){<div class="member-bar"><nav aria-label="會員導覽">@if(member.profile();as account){<span>{{account.name}}</span><a routerLink="/member/history">我的填寫紀錄</a><a routerLink="/member/profile">修改會員資料</a><button class="text-link" (click)="logoutMember()">登出帳號</button>}@else{<span>登入後可回顧自己的作答</span><a routerLink="/member/login">會員登入</a><a routerLink="/member/register">註冊會員</a>}</nav></div>}
-<div class="demo-banner source-bar"><span>{{ store.isServer ? 'MySQL 模式：問卷與作答儲存於資料庫' : '本機示範：資料儲存在此瀏覽器，與 MySQL 分開；請勿填入真實個資。' }}</span><button [disabled]="store.loading()" (click)="switchSource()">{{ store.isServer ? '切換本機示範' : '切換 MySQL' }}</button>@if (store.isServer) { <button [disabled]="store.loading()" (click)="reload()">{{ store.loading() ? '載入中…' : '重新載入' }}</button> }</div>
+@if(developmentTools){<details class="development-tools"><summary>開發資料來源設定</summary><div class="demo-banner source-bar"><span>{{ store.isServer ? 'MySQL 模式：問卷與作答儲存於資料庫' : '本機示範：資料儲存在此瀏覽器，與 MySQL 分開；請勿填入真實個資。' }}</span><button [disabled]="store.loading()" (click)="switchSource()">{{ store.isServer ? '切換本機示範' : '切換 MySQL' }}</button>@if (store.isServer) { <button [disabled]="store.loading()" (click)="reload()">{{ store.loading() ? '載入中…' : '重新載入' }}</button> }</div></details>}
 @if (store.error()) { <div class="storage-warning" role="alert">{{ store.error() }} <button class="text-link" [disabled]="store.loading()" (click)="reload()">重試查詢</button></div> }
 @if (store.warning()) { <div class="storage-warning" role="alert">{{ store.warning() }}</div> }
 <main id="main-content"><router-outlet></router-outlet></main>

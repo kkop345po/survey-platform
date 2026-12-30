@@ -2,7 +2,7 @@
 
 Angular 19、Spring Boot 4、MySQL 的繁體中文動態問卷系統。支援問卷設計、草稿與發布、填寫確認、會員紀錄、作答管理與統計。
 
-![問卷平台插畫](DQ/public/survey-editorial.svg)
+![霧藍問卷平台介面：空白環境示意，不含使用者資料](docs/media/platform-overview.png)
 
 **Demo：尚未公開部署。** 主機／網域尚未選定，不提供無法使用的 Demo 連結。既有開發資料不會自動公開。Docker 部署與正式設定見 [部署指南](docs/deployment.md)。
 
@@ -16,7 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File deploy/start.ps1
 
 Linux：`sh deploy/start.sh`。開啟 **http://localhost:8088**。第一次會下載映像、建置服務，建立新的獨立 MySQL volume，執行 Flyway migration；不匯入或改動既有資料庫。重跑保留秘密與資料。
 
-沒有 Docker 時，依 [本機 Java／Angular／MySQL 啟動說明](docs/local-development.md)。
+沒有 Docker 時，依 [本機 Java／Angular／MySQL 啟動說明](docs/local-development.md) 完成第一次設定後，可在根目錄執行 `powershell -NoProfile -ExecutionPolicy Bypass -File start-local.ps1`。此工具先等後端與 MySQL 健康檢查通過再啟動前端，不會停止既有程序、覆寫設定或啟用本機 migration。
 
 ## 功能
 
@@ -24,7 +24,7 @@ Linux：`sh deploy/start.sh`。開啟 **http://localhost:8088**。第一次會�
 - 問卷新增、題目編輯／排序、範本匯入匯出、草稿／發布與狀態限制。
 - 單選、複選、文字回答；必填與格式驗證、唯讀確認、返回修改、Email 去重。
 - 私人作答列表／詳情、圓餅與長條統計、CSV 匯出。
-- 會員註冊／登入、修改資料／密碼、自己的作答紀錄。
+- 會員註冊／登入、修改資料／密碼、自己的作答紀錄；已填寫問卷灰底停用，後端按會員與 Email 阻擋重複送出。
 
 評分／是非／日期／時間題型、條件跳題、拖曳排序、交叉分析與 Excel 匯出仍屬後續功能，不把尚未完成項目列為可用功能。
 
@@ -50,6 +50,8 @@ cd ../backend
 Node 22、JDK 21；後端單元／整合測試使用獨立 H2。GitHub Actions 會建置前後端、執行測試，並於全新 runner 啟動 Compose 驗證 migration、代理與存取控制。CI 設定存在不代表每一輪已通過，請查看 Actions 實際結果。
 
 部分舊 MySQL 瀏覽器測試仍依賴開發資料集；現階段未將它們當成全新下載必跑條件。容器 smoke 從空白資料庫開始，不需要開發者帳密。歷史驗證與介面說明移至 [本機開發文件](docs/local-development.md)、[霧藍驗證摘要](DQ/docs/mist-theme-verification.md)及 [功能對照](DQ/docs/requirements-comparison.md)。
+
+可用性改動與參考取捨見 [UI/UX 紀錄](docs/usability-review.md)。
 
 ## 資料與權利
 

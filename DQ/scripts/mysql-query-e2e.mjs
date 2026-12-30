@@ -31,7 +31,7 @@ try {
  check(!raw.includes('@example.com') && !raw.includes('0912345678') && !raw.includes('自動測試用姓名'),'public statistics expose no respondent identity');
  await page.screenshot({path:`${output}/03-mysql-statistics.png`,fullPage:true});
  await page.goto(`${base}/surveys/${fixtures.draftId}/fill`);await page.getByRole('heading',{name:'找不到問卷',exact:true}).waitFor();check(true,'unpublished direct URL is unavailable');
- await page.goto(base+'/');await page.getByRole('button',{name:'切換本機示範',exact:true}).click();await page.getByRole('link',{name:'LOCAL-ONLY 問卷',exact:true}).waitFor();
+ await page.goto(base+'/');await page.locator('.development-tools summary').click();await page.getByRole('button',{name:'切換本機示範',exact:true}).click();await page.getByRole('link',{name:'LOCAL-ONLY 問卷',exact:true}).waitFor();
  check(await page.locator('tbody tr').count()===1,'explicit demo switch restores only preserved local data');
  await page.getByRole('button',{name:'切換 MySQL',exact:true}).click();await page.getByRole('link',{name:`MySQL 串接驗證 qa-${fixtures.tag}`,exact:true}).waitFor();check(await page.locator('tbody tr').count()===2,'switch back reloads MySQL without altering local records');
  await page.setViewportSize({width:390,height:844});check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'MySQL source controls and table fit mobile width');

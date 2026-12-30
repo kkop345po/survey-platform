@@ -21,3 +21,5 @@
 ## 字型與圖示
 
 繁體中文優先使用本機 Microsoft JhengHei、PingFang TC 或 Noto Sans TC；CSS 定義正常與粗體字面，不上傳或重新散布系統字型檔。圖示沿用專案的 SVG，統一線條與尺寸。
+
+- UI/UX 方法參考：Whoops〈最佳 UI/UX 自學資源完整教學：四階段〉（https://whoops.tw/free-uiux-learning-resources/）與 SurveyFlow 公開介面（https://survey-flow.pages.dev/lobby）。僅參考流程與可用性原則，未複製文字、程式或圖片；本專案原創插畫與霧藍主題保留。

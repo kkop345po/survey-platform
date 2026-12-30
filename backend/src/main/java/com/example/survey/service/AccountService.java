@@ -52,6 +52,10 @@ public class AccountService {
         return new OwnDetail(query.detail(row.getQuizId()),responses.detail(row.getQuizId(),row.getId()));
     }
     public static Profile view(MemberAccount a){return new Profile(a.getId(),a.getName(),a.getEmail(),a.getPhone(),a.getRole(),a.getVersion());}
+    @Transactional(readOnly=true) public java.util.List<Long> participation(MemberAccount account,java.util.List<Long> ids){
+        if(ids==null||ids.isEmpty()||ids.size()>100||ids.stream().anyMatch(id->id==null||id<=0))bad("一次可查詢 1 至 100 個有效問卷編號。");
+        return submissions.participated(ids,account.getId(),account.getEmail().trim().toLowerCase(Locale.ROOT));
+    }
     private static String email(String value){String email=value.trim().toLowerCase(Locale.ROOT);if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))bad("請輸入有效的電子郵件地址。");return email;}
     private static void password(String value){if(value.length()<8 || value.length()>64 || value.getBytes(StandardCharsets.UTF_8).length>72)bad("密碼須為 8 至 64 字，UTF-8 長度最多 72 bytes。");}
     private static void bad(String message){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,message);}

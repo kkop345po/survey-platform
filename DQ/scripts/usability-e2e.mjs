@@ -1,0 +1,43 @@
+// Browser-only demo answers and invalid auth forms: never writes MySQL records.
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.BASE_URL||'http://localhost:4200';
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});let checks=0;
+const check=(v,n)=>{if(!v)throw Error(n);console.log(`PASS ${++checks}: ${n}`);};
+try{
+ const demo=await browser.newContext({viewport:{width:320,height:844}});
+ await demo.addInitScript(()=>localStorage.setItem('dq.datasource','demo'));
+ const p=await demo.newPage();p.setDefaultTimeout(20000);
+ await p.goto(base);await p.locator('.mobile-survey-card').first().waitFor();
+ check(!await p.locator('.desktop-survey-list').isVisible(),'mobile cards replace horizontal table');
+ const fill=p.getByRole('link',{name:/^開始填寫：/}).first();
+ check((await fill.boundingBox()).height>=44,'mobile fill action has a touch-friendly target');
+ await p.locator('#survey-name').fill('完全不存在的UX搜尋');await p.getByRole('heading',{name:'沒有找到符合的問卷',exact:true}).waitFor();
+ check((await p.getByRole('status').filter({hasText:'找到 0 份問卷'}).count())===1,'live result count communicates empty search');
+ await p.getByRole('button',{name:'清除條件',exact:true}).click();await p.locator('.mobile-survey-card').first().waitFor();
+ check(await p.locator('#survey-name').inputValue()==='','empty state recovery clears search');
+ await p.getByRole('link',{name:/^開始填寫：/}).first().click();await p.locator('#question-progress').waitFor();
+ check(Number(await p.locator('#question-progress').getAttribute('value'))===0,'progress starts with no answered questions');
+ await p.locator('input[type=radio]').first().check();
+ await p.waitForFunction(()=>Number(document.querySelector('#question-progress').value)===1);
+ check(true,'progress updates after an answer');
+ await p.getByRole('button',{name:'下一步，確認內容 →',exact:true}).click();await p.waitForFunction(()=>document.activeElement?.id==='fill-error-summary');
+ check(true,'fill errors move focus to summary');
+ await p.locator('#fill-error-summary').getByRole('link',{name:'姓名',exact:true}).click();
+ check(await p.locator('#respondent-name').evaluate(e=>e===document.activeElement),'summary link focuses the invalid field');
+ check(await p.locator('input[type=radio]').first().isChecked(),'failed validation preserves answers');
+ check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px fill page stays within viewport');
+ const auth=await browser.newContext({viewport:{width:390,height:844}});const page=await auth.newPage();page.setDefaultTimeout(20000);let posts=0;
+ page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/member/register'))posts++;});
+ await page.goto(base+'/member/register');await page.locator('#account-name').fill('UX測試');await page.locator('#account-email').fill('bad-email');await page.locator('#account-phone').fill('123');await page.locator('#account-password').fill('short');await page.locator('#account-confirm').fill('different');
+ await page.getByRole('button',{name:'註冊並登入',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.id==='auth-error-summary');
+ check(posts===0,'invalid registration does not send API writes');
+ check(await page.locator('#account-email').getAttribute('aria-invalid')==='true','invalid email exposes accessible state');
+ check((await page.locator('#account-email-error').innerText()).includes('有效的電子郵件'),'inline errors explain how to recover');
+ await page.locator('#auth-error-summary').getByRole('link',{name:'電子郵件',exact:true}).click();
+ check(await page.locator('#account-email').evaluate(e=>e===document.activeElement),'auth error summary link focuses email');
+ check(await page.locator('#account-name').inputValue()==='UX測試','registration retains valid input after error');
+ await page.getByRole('button',{name:'顯示密碼',exact:true}).click();
+ check(await page.locator('#account-password').getAttribute('type')==='text'&&posts===0,'show-password button does not submit form');
+ await page.setViewportSize({width:320,height:844});check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px registration including errors fits');
+ console.log(`ALL ${checks} USABILITY CHECKS PASSED`);
+}finally{await browser.close();}

@@ -7,6 +7,12 @@ import { Answers, Respondent, Survey, emptyRespondent, statusOf, validateAnswers
 import { Feedback } from '../../shared/ui';
 @Component({ selector: 'app-survey-fill', imports: [FormsModule, RouterLink], templateUrl: './survey-fill.component.html' })
 export class SurveyFillComponent {
+  get completedQuestions(): number {
+    return this.survey?.questions.filter(q => {
+      const value=this.answers[q.id];
+      return Array.isArray(value)?value.length>0:typeof value==='string'&&value.trim().length>0;
+    }).length??0;
+  }
   private readonly element: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly injector = inject(Injector);
   validationIssues: {label:string;target:string}[] = [];
@@ -31,13 +37,13 @@ export class SurveyFillComponent {
       this.surveyId = Number(params.get('id')); this.respondent = emptyRespondent(); this.answers = {}; this.error = ''; this.notice = ''; this.attempted = false;
       const member=this.store.isServer?this.store.member.profile():null;
       if(member)this.respondent={name:member.name,phone:member.phone,email:member.email,age:null};
-      const draft = this.store.draft(this.surveyId); const survey = this.survey; this.loadedVersion = survey?.updatedAt ?? '';
+      const draft = this.store.draft(this.surveyId); const survey = this.survey; this.loadedVersion = survey?.updatedAt ?? '';if(member)void this.store.member.checkParticipation([this.surveyId],true);
       if (draft && survey && draft.version === survey.updatedAt) { this.respondent = structuredClone(draft.respondent); this.answers = structuredClone(draft.answers); this.notice = '已恢復這個分頁中尚未送出的填寫內容。'; }
       else if (draft) { this.notice = '問卷已更新，請依最新內容重新填寫。'; this.store.clearDraft(this.surveyId); }
     });
   }
   get survey(): Survey | undefined { const s = this.store.survey(this.surveyId); return s?.published ? s : undefined; }
-  get blocked(): string { const s = this.survey; if (!s) return '找不到這份問卷，或問卷尚未發布。'; if (statusOf(s) === '尚未開始') return '這份問卷尚未開始，請在開放期間再來填寫。'; if (statusOf(s) === '已結束') return '這份問卷已結束，現在可以查看統計結果。'; if (s.updatedAt !== this.loadedVersion) return '問卷內容已更新，請重新整理後再填寫。'; return ''; }
+  get blocked(): string { const s = this.survey; if (!s) return '找不到這份問卷，或問卷尚未發布。'; if (statusOf(s) === '尚未開始') return '這份問卷尚未開始，請在開放期間再來填寫。'; if (statusOf(s) === '已結束') return '這份問卷已結束，現在可以查看統計結果。'; if(this.store.isServer&&this.store.member.profile()){if(this.store.member.submittedQuizIds().has(this.surveyId))return '你已經填寫過這份問卷，無法重複填寫。';if(!this.store.member.checkedQuizIds().has(this.surveyId))return this.store.member.participationError() || '正在確認你的填寫紀錄，請稍候。';} if (s.updatedAt !== this.loadedVersion) return '問卷內容已更新，請重新整理後再填寫。'; return ''; }
   cache(): void {
     this.error = ''; this.validationIssues = []; const survey = this.survey; if (!survey || this.blocked) return;
     try { this.store.saveDraft({ surveyId: survey.id, version: survey.updatedAt, respondent: this.respondent, answers: this.answers }); }

@@ -56,6 +56,17 @@ class MemberFeaturesTests {
         mvc.perform(get("/api/member/submissions")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/quizzes/85001/submissions").session(other).header("X-Survey-Request","1").contentType("application/json").content(answer("forged@example.com"))).andExpect(status().isBadRequest());
     }
+    @Test void participationIsPrivateAndDuplicateMemberSubmissionDoesNotCreateAnotherRow()throws Exception{
+        var owner=register("participation@example.com");var other=register("participation-other@example.com");
+        mvc.perform(get("/api/member/participation").param("ids","85001").session(owner)).andExpect(status().isOk()).andExpect(jsonPath("$.data",hasSize(0)));
+        mvc.perform(post("/api/quizzes/85001/submissions").session(owner).header("X-Survey-Request","1").contentType("application/json").content(answer("participation@example.com"))).andExpect(status().isCreated());
+        mvc.perform(get("/api/member/participation").param("ids","85001").session(owner)).andExpect(status().isOk()).andExpect(jsonPath("$.data[0]").value(85001));
+        mvc.perform(get("/api/member/participation").param("ids","85001").session(other)).andExpect(status().isOk()).andExpect(jsonPath("$.data",hasSize(0)));
+        mvc.perform(get("/api/member/participation").param("ids","85001")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/member/participation").param("ids","-1").session(owner)).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/quizzes/85001/submissions").session(owner).header("X-Survey-Request","1").contentType("application/json").content(answer("participation@example.com"))).andExpect(status().isConflict());
+        assertEquals(1,jdbc.queryForObject("select count(*) from quiz_submission where quiz_id=85001",Integer.class));
+    }
     @Test void registrationDoesNotClaimPreviousAnonymousAnswersByEmail()throws Exception{
         mvc.perform(post("/api/quizzes/85001/submissions").header("X-Survey-Request","1").contentType("application/json").content(answer("old@example.com"))).andExpect(status().isCreated());
         var member=register("old@example.com");mvc.perform(get("/api/member/submissions").session(member)).andExpect(jsonPath("$.data.totalElements").value(0));
