@@ -1,0 +1,62 @@
+name: survey-platform
+services:
+  database:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: survey_db
+      MYSQL_USER: survey_app
+      MYSQL_PASSWORD_FILE: /run/secrets/spring.datasource.password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root_password
+    secrets:
+      - mysql_root_password
+      - spring.datasource.password
+      - spring.flyway.password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./deploy/init-users.sh:/docker-entrypoint-initdb.d/10-users.sh:ro
+    healthcheck:
+      test: [CMD, mysqladmin, ping, --silent]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: container
+      SURVEY_ALLOWED_ORIGINS: ${SURVEY_ALLOWED_ORIGINS:-http://localhost:8088}
+      SURVEY_COOKIE_SECURE: ${SURVEY_COOKIE_SECURE:-false}
+    secrets:
+      - spring.datasource.password
+      - spring.flyway.password
+      - survey.admin.key
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+  frontend:
+    build: ./DQ
+    environment:
+      SURVEY_SITE_ADDRESS: ${SURVEY_SITE_ADDRESS:-http://localhost}
+    ports:
+      - ${SURVEY_BIND_ADDRESS:-127.0.0.1}:${SURVEY_HTTP_PORT:-8088}:80
+      - ${SURVEY_BIND_ADDRESS:-127.0.0.1}:${SURVEY_HTTPS_PORT:-8443}:443
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+    restart: unless-stopped
+secrets:
+  mysql_root_password:
+    file: ./.local/container-secrets/mysql_root_password
+  spring.datasource.password:
+    file: ./.local/container-secrets/spring.datasource.password
+  spring.flyway.password:
+    file: ./.local/container-secrets/spring.flyway.password
+  survey.admin.key:
+    file: ./.local/container-secrets/survey.admin.key
+volumes:
+  mysql_data:
+  caddy_data:
+  caddy_config:

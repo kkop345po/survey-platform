@@ -4,6 +4,9 @@ import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import java.io.IOException;
 import java.util.Set;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -14,8 +17,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(Ordered.HIGHEST_PRECEDENCE+10)
 public class AdminAccessFilter extends OncePerRequestFilter {
     private final AccountSession accounts;
-    public AdminAccessFilter(AccountSession accounts){this.accounts=accounts;}
-    private static final Set<String> ORIGINS=Set.of("http://localhost:4200","http://127.0.0.1:4200","http://localhost:8080","http://127.0.0.1:8080","http://127.0.0.1:4201");
+    private final Set<String> origins;
+    public AdminAccessFilter(AccountSession accounts, @Value("${survey.security.allowed-origins}") String allowedOrigins){
+        this.accounts=accounts;
+        this.origins=Arrays.stream(allowedOrigins.split(",")).map(String::trim).filter(s->!s.isEmpty()).collect(Collectors.toUnmodifiableSet());
+    }
     @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain) throws ServletException,IOException {
         String path=request.getServletPath();
         if (path.isEmpty()) path=request.getRequestURI().substring(request.getContextPath().length());
@@ -23,7 +29,7 @@ public class AdminAccessFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/admin/") || path.startsWith("/api/member/")) response.setHeader("Cache-Control","no-store");
         boolean mutation=!Set.of("GET","HEAD","OPTIONS").contains(request.getMethod());
         String origin=request.getHeader("Origin");
-        if (mutation && (!"1".equals(request.getHeader("X-Survey-Request")) || (origin!=null && !ORIGINS.contains(origin)))) {
+        if (mutation && (!"1".equals(request.getHeader("X-Survey-Request")) || (origin!=null && !origins.contains(origin)) || "cross-site".equals(request.getHeader("Sec-Fetch-Site")))) {
             reject(response,403,"請從問卷網站送出操作。");return;
         }
         boolean sessionEndpoint=(path.equals("/api/admin/session") && Set.of("GET","POST").contains(request.getMethod())) || (path.equals("/api/admin/session/password") && request.getMethod().equals("POST"));

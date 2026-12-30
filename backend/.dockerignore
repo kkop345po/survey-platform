@@ -1,0 +1,6 @@
+.local
+.local.example
+.gradle
+build
+database
+*.log

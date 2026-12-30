@@ -26,6 +26,7 @@ class AdminAccessTests {
     @Test void crossSiteAndMissingRequestHeaderAreRejected() throws Exception {
         mvc.perform(post("/api/quizzes/1/submissions")).andExpect(status().isForbidden());
         mvc.perform(post("/api/admin/session").header("X-Survey-Request","1").header("Origin","https://example.org")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/admin/session").header("X-Survey-Request","1").header("Sec-Fetch-Site","cross-site")).andExpect(status().isForbidden());
     }
     @Test void loginCreatesSessionAndLogoutInvalidatesIt() throws Exception {
         mvc.perform(post("/api/admin/session").header("X-Survey-Request","1").contentType("application/json").content("{\"key\":\"wrong\"}")).andExpect(status().isUnauthorized());
