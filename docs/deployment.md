@@ -71,3 +71,5 @@ V1 建立問卷／題目／選項／作答資料表；V2 建立會員與可空�
 ## 備份
 
 MySQL volume、`.local/container-secrets` 與 Caddy volume 需分別做私人備份並驗證還原。不要把它們放 GitHub。開發資料不會自動搬上線；是否轉移既有問卷、會員、作答及個資告知，需在另一步確認後進行。
+
+本輪已完成與仍待外部資源的驗證範圍見 [部署驗證紀錄](deployment-verification.md)。容器 runtime 測試以 GitHub Actions 實際結果為準，不將本機原生程序測試冒稱 Docker 容器測試。

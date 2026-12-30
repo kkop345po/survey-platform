@@ -5,7 +5,7 @@ if(process.env.SURVEY_DISPOSABLE_TEST!=='1')throw Error('Requires an explicitly 
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=process.env.BASE_URL||'http://localhost:8088';
 const key=(await readFile('../.local/container-secrets/survey.admin.key','utf8')).trim();
-const browser=await chromium.launch({headless:true});let checks=0;
+const browser=await chromium.launch({headless:true,channel:process.env.BROWSER_CHANNEL||undefined});let checks=0;let activePage;
 const check=(v,n)=>{if(!v)throw Error(n);console.log(`PASS ${++checks}: ${n}`);};
 const suffix=randomBytes(6).toString('hex');
 const title='CI問卷-'+suffix,email=`ci-${suffix}@example.com`,password='CI-'+suffix+'-Password';
@@ -23,18 +23,18 @@ try{
  const list=(await (await admin.request.get(base+'/api/admin/quizzes?keyword='+encodeURIComponent(title))).json()).data;
  const id=list.content.find(q=>q.title===title).id;check(Number.isSafeInteger(id),'new questionnaire generated without fixed fixture IDs');
  const detail=(await (await admin.request.get(base+`/api/admin/quizzes/${id}`)).json()).data;check(detail.isPublished,'publication persisted');
- const member=await browser.newContext({viewport:{width:390,height:844}});const p=await member.newPage();p.setDefaultTimeout(20000);
+ const member=await browser.newContext({viewport:{width:390,height:844}});const p=await member.newPage();activePage=p;p.setDefaultTimeout(20000);
  await p.goto(base+'/member/register');await p.locator('#account-name').fill('CI會員');await p.locator('#account-email').fill(email);await p.locator('#account-phone').fill('0912345678');await p.locator('#account-password').fill(password);await p.locator('#account-confirm').fill(password);await p.getByRole('button',{name:'註冊並登入',exact:true}).click();await p.waitForURL('**/member/history');check(true,'mobile registration');
  await p.goto(base+`/surveys/${id}/fill`);await p.getByRole('radio',{name:'願意',exact:true}).check();await p.getByRole('button',{name:'下一步，確認內容 →',exact:true}).click();await p.waitForURL('**/confirm');
  let stats=(await (await member.request.get(base+`/api/quizzes/${id}/statistics`)).json()).data;check(stats.submissionCount===0,'confirmation does not write a response');
  await p.getByRole('button',{name:'確認送出 ✓',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'送出問卷',exact:true}).click();await p.waitForURL(base+'/');
  await p.goto(base+`/surveys/${id}/results`);await p.locator('.pie').waitFor();check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile statistics fit');
  stats=(await (await member.request.get(base+`/api/quizzes/${id}/statistics`)).json()).data;check(stats.submissionCount===1,'statistics reflect actual submitted answer');
- await p.goto(base+'/member/profile');await p.locator('#profile-name').fill('CI更新會員');await p.getByRole('button',{name:'儲存會員資料',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'確認儲存',exact:true}).click();await p.getByText('會員資料已更新。',{exact:true}).waitFor();check(true,'mobile profile update');
+ await p.goto(base+'/member/profile');await p.locator('#profile-name').fill('CI更新會員');await p.locator('#profile-current').fill(password);await p.locator('#profile-new').fill(password+'2');await p.locator('#profile-confirm').fill(password+'2');await p.getByRole('button',{name:'儲存會員資料',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'確認儲存',exact:true}).click();await p.getByText('會員資料已更新。',{exact:true}).waitFor();check(true,'mobile profile and password update');await p.getByRole('button',{name:'登出帳號',exact:true}).click();await p.waitForURL(base+'/');await p.goto(base+'/member/login');await p.locator('#account-email').fill(email);await p.locator('#account-password').fill(password+'2');await p.getByRole('button',{name:'登入會員',exact:true}).click();await p.waitForURL('**/member/history');check(true,'mobile login using changed password restores own history');
  for(const width of [390,320]){await p.setViewportSize({width,height:844});for(const path of ['/member/profile','/member/history',`/surveys/${id}/results`]){await p.goto(base+path);await p.locator('.container').waitFor();check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px ${path}`);}}
  const outsider=await browser.newContext();check((await outsider.request.get(base+'/api/admin/quizzes')).status()===401,'administrator data remains private');
  check((await outsider.request.post(base+'/api/member/session',{data:{email,password}})).status()===403,'CSRF custom header is required');
  for(let i=0;i<12;i++)await outsider.request.post(base+'/api/member/session',{headers:{'X-Survey-Request':'1'},data:{email:'missing@example.com',password:'wrong-password'}});
  check((await outsider.request.post(base+'/api/member/session',{headers:{'X-Survey-Request':'1'},data:{email:'missing@example.com',password:'wrong-password'}})).status()===429,'production login rate limiting');
  console.log(`ALL ${checks} DISPOSABLE DEPLOYMENT CHECKS PASSED`);
-}finally{await browser.close();}
+}catch(error){if(activePage)console.error(await activePage.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>({tag:e.tagName,class:e.className,width:e.getBoundingClientRect().width})).slice(0,12)));throw error;}finally{await browser.close();}
