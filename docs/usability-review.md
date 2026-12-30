@@ -16,3 +16,34 @@
 已驗證本機流程與自動化；尚未招募目標使用者做可用性研究，也未宣稱完整 WCAG 認證。可再請填答者、管理者與手機使用者分別完成找問卷／送出／返回修改／發布／查紀錄任務，記錄卡點後迭代。
 
 歷史固定 84 筆作答的測試斷言已移除；使用者新增自己的會員與作答是正常使用，不應為了讓測試通過而刪除或重設資料。
+
+## 探索與填答操作精修
+
+- 桌面「填寫與統計」欄增加明確的開始填寫按鈕，保留已填寫灰底、停用及統計入口。
+- 關鍵字、開始／結束日期、狀態以條件標籤呈現，可逐一移除；移除後將焦點放回搜尋欄，避免焦點落到文件外。
+- 保留即時搜尋。移除未經量測的「題數＋1 分鐘」推估，不誤導填答時間。
+- 手機概要緊湊呈現；填寫／確認步驟在 320px 維持三個等寬欄位。長標題與長選項正常換行。
+- 選項顯示「已選取」，配合原生勾選控制及霧藍底色；不以顏色作為唯一狀態提示。
+- 公開填答流程移除資料庫技術名稱；統計文字回覆使用淺色圓角表面取代左側裝飾線。
+
+### 程式介面檢查位置
+
+- `DQ/src/app/pages/survey-list/survey-list.component.html:5`：條件群組及可辨識的移除按鈕。
+- `DQ/src/app/pages/survey-list/survey-list.component.html:22`：導覽使用原生連結，圖示 aria-hidden、填寫目的可辨識。
+- `DQ/src/app/pages/survey-list/survey-list.component.scss:5`：條件操作至少 44px，長文字可換行。
+- `DQ/src/app/pages/survey-fill/survey-fill.component.html:6`、`DQ/src/app/pages/survey-confirm/survey-confirm.component.html:4`：aria-current 暴露目前步驟。
+- `DQ/src/app/pages/survey-fill/survey-fill.component.html:21`：可點選整列 label，原生 radio／checkbox 保留鍵盤行為。
+- `DQ/src/app/pages/survey-results/survey-results.component.html:12`：圓餅／長條圖切換提供 aria-pressed。
+- `DQ/src/styles.scss:177`：選項焦點外框；手機表單按鈕未以 CSS 顛倒 DOM 順序。
+
+本輪檢查範圍為改動的探索、填寫、確認及統計介面。既有篩選尚未同步至網址，屬後續導覽改善；未將程式碼檢查宣稱為完整 WCAG 認證。上方導覽圖示與主標題的光學位置差異為既有圖示內距，不為追求機械對齊而改動已確認的品牌。
+
+### 本輪實際驗證
+
+- `discovery-ux-e2e.mjs`：22 項（操作入口、條件移除與焦點、1024／768／390／320px、長文字、單列步驟、鍵盤選項）。
+- `usability-e2e.mjs`：17 項（表單錯誤、資料保留、手機與密碼顯示）。
+- `frontend-e2e.mjs`：45 項（瀏覽器示範環境建立／編輯／發布／填寫／確認／統計）。日曆關閉改以開場動畫完成後的 Escape 操作驗證，避免測試誤點浮層中央的日曆本體。
+- `layout-review.mjs`：94 項（1440／1024／768／390／320px，包含管理、紀錄及統計）。此腳本僅讀取既有開發資料，需本機測試前置設定。
+- Angular production build 成功。瀏覽器寫入只發生在獨立 context 的 demo 儲存，不修改 MySQL 資料；本輪沒有部署上線或把 CI 佇列當作測試通過。
+
+探索元件原先未掛載的舊版樣式已改為本輪使用的局部樣式，避免重新啟用過去的字型／顏色設定。測試截圖、log 與瀏覽器示範資料不提交公開倉庫。

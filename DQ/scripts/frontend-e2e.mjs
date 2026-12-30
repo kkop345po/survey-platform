@@ -26,7 +26,7 @@ try {
   await page.locator('mat-calendar').waitFor(); assert(!(await page.locator('mat-calendar').innerText()).includes('December'), 'calendar uses Chinese locale');
   // Material ignores Escape while its opening animation is in progress.
   await page.waitForFunction(()=>{const panel=document.querySelector('mat-datepicker-content');return panel?.classList.contains('mat-datepicker-content-animations-enabled') && !panel.classList.contains('mat-datepicker-content-animating') && panel.contains(document.activeElement);});
-  await page.locator('.cdk-overlay-backdrop').click(); await page.locator('mat-calendar').waitFor({state:'hidden'});
+  await page.keyboard.press('Escape'); await page.locator('mat-calendar').waitFor({state:'hidden'});
   await snapshot('01-public-list');
   await goto('/surveys/3/fill'); await page.getByRole('heading', { name: '目前無法填寫' }).waitFor(); assert(await page.locator('form').count() === 0, 'upcoming fill URL blocked');
   await goto('/surveys/1/fill'); await page.getByText('這份問卷已結束，現在可以查看統計結果。').waitFor(); assert(true, 'ended fill URL blocked');

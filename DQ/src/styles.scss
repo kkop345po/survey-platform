@@ -39,7 +39,7 @@
 .card .section-title,.question-heading { border-bottom:0; padding-bottom:0; }
 .respondent-summary { border-bottom:0; }
 .legend-row { border-bottom:0; }
-.text-response { border:0; border-left:2px solid var(--line); background:transparent; }
+.text-response { border:0; border-radius:12px; background:#f0f5f7; }
 .survey-heading { border-bottom:0; padding-bottom:8px; }
 .card { border-color:transparent; }
 .table-card { border-color:var(--line); }
@@ -169,6 +169,22 @@ h2,.section-title,.question-heading h2 { font-weight:700; }
  input:not([type=checkbox]):not([type=radio]),select,textarea { font-size:16px; }
 }
 /* Submitted surveys keep statistics available, with no fill link. */
+.option-item { min-height:56px; gap:12px; align-items:flex-start; }
+.option-item input { margin-top:4px; }
+.option-item > span:first-of-type { min-width:0; overflow-wrap:anywhere; }
+.option-state { flex-shrink:0; margin-left:auto; font-size:12px; color:var(--teal-dark); font-weight:700; }
+.option-item.option-selected { border-color:var(--teal); background:var(--mint); }
+.option-item:focus-within { outline:2px solid var(--teal); outline-offset:3px; }
+.stepper [aria-current='step'] { font-weight:700; color:var(--teal-dark); }
+.fill-footer { gap:20px; }
+@media(max-width:600px) {
+ .option-item { padding:16px 12px; }
+ .option-state { font-size:11px; }
+ .stepper { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:16px 8px; border:0; border-radius:16px; }
+ .stepper .step-line { display:none; }
+ .stepper .stepper-item { min-width:0; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:8px; text-align:center; font-size:12px; }
+ .fill-footer > .actions { display:grid; grid-template-columns:minmax(0,1fr); width:100%; }
+}
 .table-scroll tbody tr.survey-completed,.table-scroll tbody tr.survey-completed:hover,.mobile-survey-card.survey-completed { background:#e7ecef; }
 .survey-completed .survey-name,.survey-completed h3 { color:#526673; }
 .badge[data-status='已填寫'] { color:#485e6c; background:#d6e0e6; }

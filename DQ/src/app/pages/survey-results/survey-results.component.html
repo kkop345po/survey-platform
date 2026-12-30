@@ -9,7 +9,7 @@
   @if(!responseCount) { <section class="card empty"><h2>尚無作答紀錄</h2><p>收到作答後，這裡會自動顯示統計結果。</p></section> }
   @for(q of survey.questions; track q.id; let i = $index) {
     <section class="card"><div class="search-top"><div class="question-heading" style="margin-bottom:0"><span class="question-number">{{ i + 1 < 10 ? '0' : '' }}{{ i + 1 }}</span><div><h3>{{ q.title }}</h3><p class="question-kind">{{ q.type === 'single' ? '單選題' : q.type === 'multiple' ? '複選題' : '文字題' }} · {{ answered(q) }} 人回答 · {{ responseCount - answered(q) }} 人未填</p></div></div>
-      @if(q.type === 'single' && answered(q)) { <div class="segment-control" aria-label="圖表類型"><button [class.active]="chartTypes[q.id] !== 'bar'" (click)="chartTypes[q.id] = 'pie'">圓餅圖</button><button [class.active]="chartTypes[q.id] === 'bar'" (click)="chartTypes[q.id] = 'bar'">長條圖</button></div> }
+      @if(q.type === 'single' && answered(q)) { <div class="segment-control" role="group" aria-label="圖表類型"><button type="button" [attr.aria-pressed]="chartTypes[q.id] !== 'bar'" [class.active]="chartTypes[q.id] !== 'bar'" (click)="chartTypes[q.id] = 'pie'">圓餅圖</button><button type="button" [attr.aria-pressed]="chartTypes[q.id] === 'bar'" [class.active]="chartTypes[q.id] === 'bar'" (click)="chartTypes[q.id] = 'bar'">長條圖</button></div> }
     </div>
     @if(!answered(q)) { <div class="empty" style="padding:25px!important">目前還沒有這一題的回答。</div> }
     @else if(q.type === 'text') { @for(text of texts(q); track $index) { <p class="text-response">{{ text }}</p> } }
