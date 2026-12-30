@@ -41,7 +41,7 @@ backend/                 Spring Boot 後端
 
 ## 本機啟動
 
-準備 Java 21、Node.js 22、MySQL 8、npm 與 Git。Gradle 由專案 Wrapper 提供，不必另外全域安裝。
+準備 JDK 21（包含 java 與 javac）、Node.js 22、MySQL Server 8 與 MySQL Workbench、npm 與 Git。Workbench 是操作工具，必須另外有正在執行的 MySQL Server。Gradle 由專案 Wrapper 提供，不必全域安裝 Angular CLI 或 Gradle；首次安裝需要網路下載相依套件。Windows 使用 PowerShell。Python 僅為可選的資料工具所需，以下啟動步驟不需要 Python。
 
 ### 1. 取得程式
 
@@ -49,6 +49,8 @@ backend/                 Spring Boot 後端
 git clone https://github.com/kkop345po/survey-platform.git
 cd survey-platform
 ```
+
+下載 ZIP 也可以：先完整解壓縮，再於包含 README.md、DQ 與 backend 的資料夾開啟終端機，不要直接在 ZIP 內執行。先確認 `java -version`、`javac -version`、`node --version`、`npm --version` 可用。
 
 ### 2. 建立資料庫與專用帳號
 
@@ -58,7 +60,7 @@ cd survey-platform
 2. `backend/database/03-create-survey-tables.sql`
 3. `backend/database/04-member-account.sql`
 4. `backend/database/05-link-member-submissions.sql`
-5. `backend/database/02-create-app-user.example.sql`：**先在本機替換密碼佔位文字，再執行；不要將填入密碼的版本提交。**
+5. 先完成下方初始化，將 `backend/database/02-create-app-user.example.sql` 複製到被忽略的 `backend/.local/create-app-user.sql`，用 Workbench 開啟這份本機副本，將密碼佔位文字換成自己設定的強密碼後執行。不要修改或提交已填入密碼的公開範本。若同名帳號已存在，請沿用正確密碼，勿刪除或重建帳號。
 
 應用程式帳號只授予 `survey_db` 的 SELECT、INSERT、UPDATE、DELETE。建表與 migration 使用管理連線，後端採 `ddl-auto=validate`，不會自行重建資料庫。
 
@@ -66,12 +68,18 @@ cd survey-platform
 
 ```powershell
 cd backend
-New-Item -ItemType Directory -Force .local
-Copy-Item .local.example/mysql.properties .local/mysql.properties
-python database/setup-admin.py
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-local.ps1
 ```
 
-將 `.local/mysql.properties` 的帳號與密碼改為剛建立的專用帳號。`setup-admin.py` 會產生隨機管理金鑰至 `.local/admin.properties`；若檔案已存在，不會覆寫。Python 只供設定／種子工具使用，後端本身仍由 Java 執行。
+`setup-local.ps1` 只建立缺少的設定檔，不覆寫既有 MySQL 設定或管理金鑰，也不輸出金鑰。此指令只對這一次啟動的 PowerShell 使用執行政策參數，不更改系統政策。若組織政策禁止腳本，請依組織規範處理。
+
+初始化後以文字編輯器開啟 `.local/mysql.properties`，將 `CHANGE_ME_LOCALLY` 改成第 2 步專用帳號的密碼；確認資料庫名稱 survey_db、連接埠 3306、帳號 survey_app 與本機一致。範本不能原封不動直接連線。若要複製帳號 SQL，執行：
+
+```powershell
+if (-not (Test-Path .local/create-app-user.sql)) { Copy-Item database/02-create-app-user.example.sql .local/create-app-user.sql }
+```
+
+回到 Workbench 完成帳號 SQL，再啟動後端。舊的 `python database/setup-admin.py` 仍可選用，與 PowerShell 工具皆保留既有管理金鑰。
 
 ```powershell
 .\gradlew.bat bootRun --console=plain
@@ -79,10 +87,10 @@ python database/setup-admin.py
 
 看到 `Started BackendApplication` 後保持終端機開啟；`bootRun` 持續執行是正常現象。健康檢查：
 
-- Java：`http://localhost:8080/api/health`
-- MySQL：`http://localhost:8080/api/health/database`
+- Java：`http://127.0.0.1:8080/api/health`
+- MySQL：`http://127.0.0.1:8080/api/health/database`
 
-macOS／Linux 可使用 `./gradlew bootRun --console=plain`。連線也可透過 `SURVEY_DB_URL`、`SURVEY_DB_USERNAME`、`SURVEY_DB_PASSWORD` 環境變數設定。
+macOS／Linux 可使用 `./gradlew bootRun --console=plain`。不使用 `.local/mysql.properties` 時，也可透過 `SURVEY_DB_URL`、`SURVEY_DB_USERNAME`、`SURVEY_DB_PASSWORD` 環境變數設定；若該本機檔案已直接指定 datasource 值，請修改本機檔案，避免誤以為上述替代變數會覆蓋它。
 
 ### 4. 啟動前端
 
@@ -101,6 +109,34 @@ npm start
 - 會員註冊／登入：`/member/register`、`/member/login`
 
 首次管理登入使用本機 `.local/admin.properties` 中的金鑰。登入後可由「設定管理員帳號」建立 Email／密碼管理員；公開會員註冊不會取得管理員權限。**不要把金鑰貼在 issue、截圖或公開文件。**
+
+### 5. 確認整條連線
+
+後端與前端都保持執行，另開 PowerShell：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/api/health
+Invoke-RestMethod http://127.0.0.1:8080/api/health/database
+Invoke-RestMethod http://localhost:4200/api/health/database
+```
+
+三個回應的 `status` 應為 `UP`。第三個同時驗證 Angular 代理與 MySQL。新資料庫列表為空是正常的；前往 `/admin`，在自己的電腦開啟 `backend/.local/admin.properties` 取得管理金鑰並登入，再新增第一份問卷。不要把該檔案或畫面貼到公開位置。不需要執行種子或 QA 測試就能啟動網站。
+
+### 常見啟動問題
+
+| 現象 | 處理 |
+| --- | --- |
+| 找不到 java／javac、找不到 Java 21 toolchain | 安裝 JDK 21，設定 JAVA_HOME 指向 JDK，重新開啟終端機 |
+| Node unsupported | 使用 Angular 19 支援的 Node.js 22；不要因本機較新 Node 可建置就視為官方支援 |
+| 找不到 npm.cmd | 部分 Node 管理器提供 npm.exe；使用 README 的 `npm` 指令即可 |
+| Access denied／密碼錯誤 | 核對本機 mysql.properties 與專用帳號密碼；設定檔不會被初始化工具自動覆寫 |
+| Connection refused／資料庫無法連線 | 啟動 MySQL Server，確認連接埠與 JDBC URL；Workbench 開著不代表 Server 已啟動 |
+| Schema validation／缺 member_id | 在管理連線依順序執行 01、03、04、05 SQL，勿改成 ddl-auto=create 或刪表 |
+| 8080／4200 已使用 | 不要重複啟動服務；若改後端連接埠，亦須調整 DQ/proxy.conf.json 並重啟前端 |
+| MySQL datadir 出現 Illegal byte sequence | MySQL 自行建立的資料目錄請使用英文路徑；不要搬動正在使用的資料目錄 |
+| npm ci／Gradle 首次下載失敗 | 確認套件與 Gradle 下載站網路或公司代理設定，再重試；不需複製 node_modules |
+
+只執行程式建置／後端 H2 測試不會寫入 MySQL。既有資料庫在執行任何 migration 前應先做私人備份；本文件的「全新資料庫」步驟不應用來重建既有資料。
 
 ## 資料與備份範圍
 
@@ -174,6 +210,12 @@ UI 改版前的程式備份保存在 [`backup-before-unslop`](https://github.com
 - 詳細參考與取捨見 [學姊版 UI/UX 對照](DQ/docs/senior-ui-review.md)。原始 PDF、臨時 QA 問卷／會員、測試截圖及本機資料庫內容不納入這次備份。
 
 MySQL 與會員測試可使用 E2E_WIDTH 指定 390 或 320，以實際操作驗證手機流程；需要先設定本機管理及資料庫連線，僅適用專用開發資料庫。執行中會短暫出現具唯一 QA 標記的測試資料，測試結束限定清理該次建立的紀錄。測試程式屬於原始碼，測試產生的紀錄與報告留在本機。
+
+## 全新下載啟動驗證
+
+已從 GitHub 另行 clone 乾淨副本，執行 npm ci、前端 build 與後端 bootJar；以獨立 MySQL 8.0.46 實例依序執行 01／03／04／05 SQL，建立只有 SELECT／INSERT／UPDATE／DELETE 的應用程式帳號。後端在 ddl-auto=validate 下成功啟動；Angular 透過代理取得 MySQL UP、顯示空白列表，產生的本機管理金鑰亦可正常登入並查詢空白管理列表。初始化工具重跑保留既有設定。
+
+測試使用獨立連接埠 33307／18080／14200，未變更預設 3306／8080／4200 的現有服務或資料。本機驗證環境為 Windows、Java 21；乾淨相依安裝使用本機 npm，並另以 Node 22.24.0 成功完成 Angular 建置與開發服務啟動，再由瀏覽器確認頁面與 MySQL 代理健康檢查。Node 24 不在 Angular 19 支援範圍內，請依前置需求使用 Node 22。首次安裝可能回報相依套件稽核或安裝腳本警告，本次未自動升級框架或套用 audit fix --force。
 
 ## 使用限制
 
