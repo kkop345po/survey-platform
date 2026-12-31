@@ -66,4 +66,29 @@ class MemberQuizTests {
   mvc.perform(put("/api/member/quizzes/"+id).session(owner).header("X-Survey-Request","1").contentType("application/json").content(input(false,"PUBLIC"))).andExpect(status().isOk()).andExpect(jsonPath("$.data.visibility").value("PUBLIC"));
   mvc.perform(post("/api/member/quizzes").session(owner).header("X-Survey-Request","1").contentType("application/json").content(input(false,"INVALID"))).andExpect(status().isBadRequest());
  }
+ @Test void earlyCloseIsOwnerOnlyVersionedAndPreservesAnswersAndOriginalDates()throws Exception{
+  var owner=member("close-owner@example.com");var other=member("close-other@example.com");var result=create(owner,true,"UNLISTED");int id=result.read("$.data.survey.id"),qid=result.read("$.data.survey.questions[0].id");String token=result.read("$.data.shareToken"),end=result.read("$.data.survey.endDate");
+  String answer="{\"version\":0,\"name\":\"Respondent\",\"phone\":\"0900000000\",\"email\":\"answer@example.com\",\"answers\":[{\"questionId\":"+qid+",\"text\":\"Keep this answer\"}]}";
+  mvc.perform(post("/api/quizzes/"+id+"/submissions").param("access",token).header("X-Survey-Request","1").contentType("application/json").content(answer)).andExpect(status().isCreated());
+  mvc.perform(post("/api/member/quizzes/"+id+"/close").header("X-Survey-Request","1").contentType("application/json").content("{\"version\":0}")).andExpect(status().isUnauthorized());
+  mvc.perform(post("/api/member/quizzes/"+id+"/close").session(other).header("X-Survey-Request","1").contentType("application/json").content("{\"version\":0}")).andExpect(status().isNotFound());
+  mvc.perform(post("/api/member/quizzes/"+id+"/close").session(owner).header("X-Survey-Request","1").contentType("application/json").content("{\"version\":99}")).andExpect(status().isConflict());
+  mvc.perform(post("/api/member/quizzes/"+id+"/close").session(owner).header("X-Survey-Request","1").contentType("application/json").content("{\"version\":0}")).andExpect(status().isOk()).andExpect(jsonPath("$.data.survey.status").value("已結束")).andExpect(jsonPath("$.data.survey.endDate").value(end)).andExpect(jsonPath("$.data.closedAt").isNotEmpty()).andExpect(jsonPath("$.data.survey.version").value(1));
+  var closedAt=jdbc.queryForObject("select closed_at from member_quiz where quiz_id=?",java.sql.Timestamp.class,id);
+  mvc.perform(post("/api/member/quizzes/"+id+"/close").session(owner).header("X-Survey-Request","1").contentType("application/json").content("{\"version\":0}")).andExpect(status().isOk());
+  assertEquals(closedAt,jdbc.queryForObject("select closed_at from member_quiz where quiz_id=?",java.sql.Timestamp.class,id));
+  mvc.perform(post("/api/quizzes/"+id+"/submissions").param("access",token).header("X-Survey-Request","1").contentType("application/json").content(answer.replace("answer@example.com","late@example.com"))).andExpect(status().isConflict());
+  mvc.perform(get("/api/quizzes/"+id).param("access",token)).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("已結束"));
+  mvc.perform(get("/api/member/quizzes/"+id+"/statistics").session(owner)).andExpect(status().isOk()).andExpect(jsonPath("$.data.submissionCount").value(1)).andExpect(jsonPath("$.data.questions[0].textAnswers[0]").value("Keep this answer"));
+  assertEquals(1,jdbc.queryForObject("select count(*) from quiz_submission where quiz_id=?",Integer.class,id));
+ }
+ @Test void draftsCannotCloseAndScheduledPublicQuizzesCloseWithoutBecomingEditable()throws Exception{
+  var owner=member("scheduled-owner@example.com");var draft=create(owner,false,"PUBLIC");int draftId=draft.read("$.data.survey.id");
+  mvc.perform(post("/api/member/quizzes/"+draftId+"/close").session(owner).header("X-Survey-Request","1").contentType("application/json").content("{\"version\":0}")).andExpect(status().isConflict());
+  var today=LocalDate.now(clock);String body=input(true,"PUBLIC").replace("\"startDate\":\""+today+"\"","\"startDate\":\""+today.plusDays(1)+"\"");
+  var scheduled=JsonPath.parse(mvc.perform(post("/api/member/quizzes").session(owner).header("X-Survey-Request","1").contentType("application/json").content(body)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());int id=scheduled.read("$.data.survey.id");
+  mvc.perform(post("/api/member/quizzes/"+id+"/close").session(owner).header("X-Survey-Request","1").contentType("application/json").content("{\"version\":0}")).andExpect(status().isOk());
+  mvc.perform(get("/api/quizzes/"+id)).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("已結束"));
+  mvc.perform(put("/api/member/quizzes/"+id).session(owner).header("X-Survey-Request","1").contentType("application/json").content(body.replace("\"version\":0","\"version\":1"))).andExpect(status().isConflict());
+ }
 }

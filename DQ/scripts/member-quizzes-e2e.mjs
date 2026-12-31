@@ -39,10 +39,25 @@ try{
  check((await anonymous.request.get(base+`/api/quizzes/${id}/statistics`)).status()===404,'private statistics are not public');
  check((await other.request.get(base+`/api/member/quizzes/${id}/statistics`)).status()===404,'other members cannot read owner statistics');
  await p.goto(base+`/member/quizzes/${id}/results`);await p.getByText('Temporary linked answer',{exact:true}).waitFor();check(true,'owner sees private questionnaire statistics');
+ const stale=await anonymous.newPage();await stale.goto(base+`/surveys/${id}/fill?access=${token}`);await stale.locator('#respondent-name').fill('Late visitor');await stale.locator('#respondent-phone').fill('0900000000');await stale.locator('#respondent-email').fill('late-'+email);await stale.getByRole('textbox',{name:'Your comment',exact:true}).fill('Should not be saved');await stale.getByRole('button',{name:'下一步，確認內容 →',exact:true}).click();await stale.waitForURL('**/confirm?access=*');
+ await p.goto(base+'/member/quizzes');const closing=p.locator('.own-quiz').filter({has:p.getByRole('heading',{name:marker+'-private',exact:true})});
+ await closing.getByRole('button',{name:'提前關閉',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'取消',exact:true}).click();
+ check((await (await owner.request.get(base+`/api/member/quizzes/${id}`)).json()).data.closedAt===null,'canceling close keeps the questionnaire open');
+ await closing.getByRole('button',{name:'提前關閉',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'確認提前關閉',exact:true}).click();await closing.getByRole('button',{name:'已停止填寫',exact:true}).waitFor();
+ const closed=(await (await owner.request.get(base+`/api/member/quizzes/${id}`)).json()).data;
+ check(closed.survey.status==='已結束'&&!!closed.closedAt&&closed.survey.endDate===own.survey.endDate,'early close keeps original dates and records actual close time');
+ check(await closing.getByRole('button',{name:'已停止填寫',exact:true}).isDisabled(),'closed questionnaire action is disabled');
+ await stale.getByRole('button',{name:'確認送出 ✓',exact:true}).click();await stale.getByRole('dialog').getByRole('button',{name:'送出問卷',exact:true}).click();await stale.getByRole('alert').filter({hasText:'已提前關閉'}).waitFor();
+ check(sql('SELECT COUNT(*) FROM quiz_submission WHERE quiz_id='+id)==='1','already-open confirmation cannot write after closure');
+ await stale.goto(base+`/surveys/${id}/fill?access=${token}`);await stale.getByRole('heading',{name:'目前無法填寫',exact:true}).waitFor();check(await stale.locator('form').count()===0,'original shared link no longer permits filling');
+ await p.reload();await p.locator('.own-quiz').first().waitFor();check(await p.locator('.own-quiz').filter({has:p.getByRole('heading',{name:marker+'-private',exact:true})}).getByRole('button',{name:'已停止填寫',exact:true}).isDisabled(),'closure survives reload');
+ await p.goto(base+`/member/quizzes/${id}/results`);await p.getByText('Temporary linked answer',{exact:true}).waitFor();check(true,'pre-closure answer remains in private statistics');
  const today=new Date().toLocaleDateString('en-CA');
  const publicCreated=await owner.request.post(base+'/api/member/quizzes',{headers,data:{visibility:'PUBLIC',survey:{title:marker+'-public',description:'Temporary public questionnaire',startDate:today,endDate:today,published:true,version:null,questions:[{title:'Comment',type:'TEXT',required:true,options:[]}]}}});
  check(publicCreated.status()===201,'member can choose public publication');
- const publicId=(await publicCreated.json()).data.survey.id;check((await anonymous.request.get(base+`/api/quizzes/${publicId}`)).status()===200,'public member questionnaire is accessible without a token');
+ const publicQuiz=(await publicCreated.json()).data.survey;const publicId=publicQuiz.id;check((await anonymous.request.get(base+`/api/quizzes/${publicId}`)).status()===200,'public member questionnaire is accessible without a token');
+ check((await owner.request.post(base+`/api/member/quizzes/${publicId}/close`,{headers,data:{version:publicQuiz.version}})).status()===200,'public member questionnaire can also close early');
+ check((await (await anonymous.request.get(base+`/api/quizzes/${publicId}`)).json()).data.status==='已結束','public discovery detail reflects early closure');
  await p.goto(base+'/member/quizzes');for(const width of [1440,768,390,320]){await p.setViewportSize({width,height:1000});await p.locator('.own-quiz').first().waitFor();check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+'px owner workspace fits');}
  console.log(`ALL ${checks} MEMBER QUESTIONNAIRE CHECKS PASSED`);
 }finally{

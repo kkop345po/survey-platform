@@ -43,7 +43,7 @@ export class SurveyFillComponent {
     });
   }
   get survey(): Survey | undefined { const s = this.store.survey(this.surveyId); return s?.published ? s : undefined; }
-  get blocked(): string { const s = this.survey; if (!s) return '找不到這份問卷，或問卷尚未發布。'; if (statusOf(s) === '尚未開始') return '這份問卷尚未開始，請在開放期間再來填寫。'; if (statusOf(s) === '已結束') return '這份問卷已結束，現在可以查看統計結果。'; if(this.store.isServer&&this.store.member.profile()){if(this.store.member.submittedQuizIds().has(this.surveyId))return '你已經填寫過這份問卷，無法重複填寫。';if(!this.store.member.checkedQuizIds().has(this.surveyId))return this.store.member.participationError() || '正在確認你的填寫紀錄，請稍候。';} if (s.updatedAt !== this.loadedVersion) return '問卷內容已更新，請重新整理後再填寫。'; return ''; }
+  get blocked(): string { const s = this.survey; if (!s) return '找不到這份問卷，或問卷尚未發布。'; if (statusOf(s) === '尚未開始') return '這份問卷尚未開始，請在開放期間再來填寫。'; if (statusOf(s) === '已結束') return s.unlisted?'這份問卷已停止接受作答。':'這份問卷已結束，現在可以查看統計結果。'; if(this.store.isServer&&this.store.member.profile()){if(this.store.member.submittedQuizIds().has(this.surveyId))return '你已經填寫過這份問卷，無法重複填寫。';if(!this.store.member.checkedQuizIds().has(this.surveyId))return this.store.member.participationError() || '正在確認你的填寫紀錄，請稍候。';} if (s.updatedAt !== this.loadedVersion) return '問卷內容已更新，請重新整理後再填寫。'; return ''; }
   cache(): void {
     this.error = ''; this.validationIssues = []; const survey = this.survey; if (!survey || this.blocked) return;
     try { this.store.saveDraft({ surveyId: survey.id, version: survey.updatedAt, respondent: this.respondent, answers: this.answers }); }

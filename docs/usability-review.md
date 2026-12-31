@@ -69,3 +69,13 @@
 本輪後端58項、前端57項單元測試；瀏覽器示範流程45項、會員與管理介面31項（會員API使用明確的虛構攔截回應）、可用性19項、按鈕互動6項、真實MySQL會員自建21項、唯讀選項比例比對7項通過。新功能測試只清理當次建立的隨機標記紀錄。舊題目邏輯單元測試改成實際ComponentFixture，以提供新增的ElementRef與渲染環境；沒有刪除原有草稿安全測試。
 
 驗證期間曾發現公開統計路由誤掛會員resolver，回歸後已限制每個路由只執行對應resolver；公開、管理與私人統計分別使用各自授權端點。這是本機建置與測試結果，不代表已公開部署，也不宣稱完整WCAG認證。
+
+## 提前關閉與可見密碼控制
+
+- `DQ/src/app/pages/member/member-auth.component.html:9`：顯示／隱藏按鈕置於輸入框右側，原生button不提交表單，aria-pressed與aria-controls對應密碼欄位。
+- `DQ/src/app/pages/member/member-profile.component.html:8`：目前／新／確認密碼各自切換，不會一併暴露其他欄位。
+- `DQ/src/styles.scss:202`：flex與min-width:0避免窄螢幕溢出；按鈕高度48px，保留鍵盤外框與既有互動回饋。
+- `DQ/src/app/pages/member/member-quizzes.component.ts:23`：提前關閉先以原生對話框確認、忙碌時停用；成功後列為已結束、停止填寫，保留統計入口與日期。
+- `backend/src/main/java/com/example/survey/service/MemberQuizService.java:26`：作者權限、版本與主檔鎖；不以更改原結束日期冒充提前關閉。
+
+本輪後端60項、密碼顯示16項、真實MySQL會員問卷流程30項、既有可用性19項通過。驗證1440／768／390／320px、鍵盤切換、取消關閉、已開啟確認頁晚送出、重載與答案保留。正式前端建置通過；既有資料增量新增closed_at，未替使用者關閉任何問卷。測試只關閉當次建立的臨時問卷並清理之。檢查為改動範圍，非完整WCAG認證。

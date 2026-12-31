@@ -92,6 +92,7 @@ public class QuizQueryService {
         var access=memberQuizzes.findById(id);
         if(access.isPresent()&&"UNLISTED".equals(access.get().getVisibility())&&!access.get().getShareToken().equals(token))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷，或問卷尚未發布。");
     }
+    public boolean isClosed(Long id){return memberQuizzes.findById(id).map(q->q.getClosedAt()!=null).orElse(false);}
     public Detail sharedDetail(Long id,String token){
         requireAccess(id,token);
         quizzes.findByIdAndPublishedTrue(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷，或問卷尚未發布。"));
@@ -105,6 +106,7 @@ public class QuizQueryService {
 
     private String status(Quiz quiz) {
         if (!quiz.isPublished()) return "未發佈";
+        if (isClosed(quiz.getId())) return "已結束";
         LocalDate today = LocalDate.now(clock);
         if (today.isBefore(quiz.getStartDate())) return "尚未開始";
         return today.isAfter(quiz.getEndDate()) ? "已結束" : "進行中";

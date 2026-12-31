@@ -19,4 +19,5 @@ public class MemberQuizController {
  @PostMapping @ResponseStatus(HttpStatus.CREATED) public ApiResponse<OwnQuiz> create(@Valid @RequestBody Input input,HttpServletRequest request){return ApiResponse.ok(service.create(sessions.require(request).getId(),input));}
  @PutMapping("/{id}") public ApiResponse<OwnQuiz> update(@PathVariable Long id,@Valid @RequestBody Input input,HttpServletRequest request){return ApiResponse.ok(service.update(sessions.require(request).getId(),id,input));}
  @PostMapping("/{id}/publish") public ApiResponse<OwnQuiz> publish(@PathVariable Long id,@Valid @RequestBody Publish input,HttpServletRequest request){return ApiResponse.ok(service.publish(sessions.require(request).getId(),id,input));}
+ @PostMapping("/{id}/close") public ApiResponse<OwnQuiz> close(@PathVariable Long id,@Valid @RequestBody Publish input,HttpServletRequest request){return ApiResponse.ok(service.close(sessions.require(request).getId(),id,input));}
 }

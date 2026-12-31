@@ -90,6 +90,7 @@ public class QuizWriteService {
     public Receipt submit(Long id,Submission input,Long memberId,String access) {
         // 與編輯／發布鎖同一份主檔；防止內容變更與併發重複送出。
         Quiz quiz=locked(id);query.requireAccess(id,access);LocalDate today=LocalDate.now(clock);
+        if(query.isClosed(id))conflict("這份問卷已提前關閉，無法再送出作答。");
         if (!quiz.isPublished()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷。");
         if (today.isBefore(quiz.getStartDate()) || today.isAfter(quiz.getEndDate())) conflict("這份問卷目前不開放填寫。");
         version(quiz,input.version());
@@ -135,7 +136,7 @@ public class QuizWriteService {
         if (id==null || id<=0) bad("問卷編號必須是正整數。");
         return quizzes.lockById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷。"));
     }
-    private void editable(Quiz q) { if (q.isPublished() && !LocalDate.now(clock).isBefore(q.getStartDate())) conflict("問卷已開始或已結束，無法修改。"); }
+    private void editable(Quiz q) { if (query.isClosed(q.getId()) || (q.isPublished() && !LocalDate.now(clock).isBefore(q.getStartDate()))) conflict("問卷已開始或已結束，無法修改。"); }
     private void version(Quiz q,Long version) { if (version==null || version!=q.getVersion()) conflict("問卷內容已更新，請重新載入後確認。"); }
     private static void bad(String text) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST,text); }
     private static void conflict(String text) { throw new ResponseStatusException(HttpStatus.CONFLICT,text); }

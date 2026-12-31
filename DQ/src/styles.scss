@@ -199,6 +199,10 @@ h2,.section-title,.question-heading h2 { font-weight:700; }
 .member-form .password-section { min-width:0; border:0; padding:24px; margin:32px 0 0; background:var(--mint); border-radius:16px; }
 .password-section legend { font-weight:700; font-size:19px; padding:0; }
 .member-form .password-section .form-field:last-of-type { margin-bottom:12px; }
+.password-control { display:flex; align-items:center; gap:8px; min-width:0; }
+.password-control > input { flex:1 1 0; min-width:0; width:0; }
+.password-control > .password-toggle { flex:0 0 auto; min-height:48px; min-width:64px; margin:0; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--white); color:var(--teal-dark); font-size:13px; }
+.password-control > .password-toggle:hover { border-color:var(--teal); background:var(--mint); }
 .history-mobile-list { display:none; }
 @media(max-width:600px) {
  .member-form .password-section { padding:20px 16px; }

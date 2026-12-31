@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { Survey, SurveyStatus, FillDraft, SurveyResponse } from './models';
 
-export interface OwnQuizDto {survey:QuizDetailDto;visibility:'PUBLIC'|'UNLISTED';shareToken:string;}
+export interface OwnQuizDto {survey:QuizDetailDto;visibility:'PUBLIC'|'UNLISTED';shareToken:string;closedAt?:string|null;}
 interface Envelope<T> { success: boolean; message: string; data: T; }
 export interface QuizSummaryDto {
   id: number; title: string; description: string; startDate: string; endDate: string;
@@ -57,13 +57,14 @@ export class SurveyApi {
   }
   statistics(id: number,mode:'public'|'admin'|'owner'='public'): Promise<QuizStatisticsDto> { return this.get(`${mode==='owner'?'/api/member/quizzes':mode==='admin'?'/api/admin/quizzes':'/api/quizzes'}/${id}/statistics`); }
   private accessQuery():string {const token=new URLSearchParams(location.search).get('access');return token&&/^[a-f0-9]{32}$/.test(token)?'?access='+token:'';}
-  private ownSurvey(dto:OwnQuizDto):Survey{return {...this.toSurvey(dto.survey),owned:true,unlisted:dto.visibility==='UNLISTED',shareToken:dto.shareToken};}
+  private ownSurvey(dto:OwnQuizDto):Survey{return {...this.toSurvey(dto.survey),owned:true,closedAt:dto.closedAt,unlisted:dto.visibility==='UNLISTED',shareToken:dto.shareToken};}
   async ownList():Promise<Survey[]>{return (await this.get<OwnQuizDto[]>('/api/member/quizzes')).map(dto=>this.ownSurvey(dto));}
   async ownDetail(id:number):Promise<Survey>{return this.ownSurvey(await this.get<OwnQuizDto>('/api/member/quizzes/'+id));}
   async ownSave(input:Survey,expectedVersion:string|null):Promise<Survey>{
     const survey={title:input.name,description:input.description,startDate:input.startDate,endDate:input.endDate,published:input.published,version:expectedVersion===null?null:this.version(expectedVersion),questions:input.questions.map(q=>({title:q.title,type:q.type.toUpperCase(),required:q.required,options:q.options.map(o=>o.label)}))};
     return this.ownSurvey(await this.mutate<OwnQuizDto>(input.id?'PUT':'POST','/api/member/quizzes'+(input.id?'/'+input.id:''),{survey,visibility:input.unlisted===false?'PUBLIC':'UNLISTED'}));
   }
+  async ownClose(survey:Survey):Promise<Survey>{return this.ownSurvey(await this.mutate<OwnQuizDto>('POST','/api/member/quizzes/'+survey.id+'/close',{version:this.version(survey.updatedAt)}));}
   async ownPublish(survey:Survey):Promise<Survey>{return this.ownSurvey(await this.mutate<OwnQuizDto>('POST','/api/member/quizzes/'+survey.id+'/publish',{version:this.version(survey.updatedAt)}));}
   private async mutate<T>(method: 'POST' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<T> {
     if (!this.http) throw new Error('尚未設定 HTTP 連線服務。');

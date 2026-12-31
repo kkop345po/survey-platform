@@ -228,3 +228,5 @@ MySQL 與會員測試可使用 E2E_WIDTH 指定 390 或 320，以實際操作驗
 ### 既有本機資料庫：會員自建問卷
 
 本機 Flyway 預設關閉。已有資料時，先做私人備份，再以管理員執行 `backend/database/06-member-owned-questionnaires.sql`，只新增 member_quiz 表，不修改既有問卷／作答。已連線 Workbench 可執行 `backend/database/migrate-member-quizzes-workbench.py`，會核對既有資料筆數並將結果寫入忽略的 .local。新容器環境由 Flyway V3 自動建立。不要對既有庫自動 baseline 或重跑清表腳本。
+
+提前關閉功能另需 `backend/database/07-early-close-member-questionnaires.sql`（closed_at欄位只新增一次）；已連線Workbench可改執行可重跑的 `migrate-early-close-workbench.py`。新容器由Flyway V4管理。不要清表或重設既有日期。

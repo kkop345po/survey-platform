@@ -24,7 +24,7 @@ Linux：`sh deploy/start.sh`。開啟 **http://localhost:8088**。第一次會�
 - 問卷新增、題目編輯／排序、範本匯入匯出、草稿／發布與狀態限制。
 - 單選、複選、文字回答；必填與格式驗證、唯讀確認、返回修改、Email 去重。
 - 私人作答列表／詳情、圓餅與長條統計、CSV 匯出；選項比例以本題全部選取次數為分母。
-- 會員「我的問卷」：建立／編輯自己的問卷、儲存草稿、公開發布或僅限專屬連結填寫；私人問卷統計只供擁有者／管理員查看。使用方式見 [會員問卷](docs/member-questionnaires.md)。
+- 會員「我的問卷」：建立／編輯自己的問卷、儲存草稿、公開發布或僅限專屬連結填寫、提前關閉收件；私人問卷統計只供擁有者／管理員查看。使用方式見 [會員問卷](docs/member-questionnaires.md)。
 - 會員註冊／登入、修改資料／密碼、自己的作答紀錄；已填寫問卷灰底停用，後端按會員與 Email 阻擋重複送出。
 
 評分／是非／日期／時間題型、條件跳題、拖曳排序、交叉分析與 Excel 匯出仍屬後續功能，不把尚未完成項目列為可用功能。
@@ -34,7 +34,7 @@ Linux：`sh deploy/start.sh`。開啟 **http://localhost:8088**。第一次會�
 - Caddy 同網域提供前端與 `/api`，正式網域可啟用 HTTPS；後端與 MySQL 不直接公開。
 - HttpOnly、SameSite=Strict，正式 Secure cookie；Origin 白名單、自訂請求標頭及跨站 Fetch Metadata 檢查。
 - 正式容器對登入／註冊及送出作答限流，429 回應含 Retry-After。
-- 新環境由 Flyway 管理 V1／V2／V3；既有本機資料庫不自動 baseline／清表。
+- 新環境由 Flyway 管理 V1／V2／V3／V4；既有本機資料庫不自動 baseline／清表。
 - [部署步驟、主機選擇、限流限制與既有資料接管](docs/deployment.md)。
 
 ## 開發與驗證

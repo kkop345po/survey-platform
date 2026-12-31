@@ -48,6 +48,7 @@ public class Quiz extends IdentifiedEntity {
         this.published=published; this.updatedAt=now;
     }
     public void publish(LocalDateTime now) { this.published=true; this.updatedAt=now; }
+    public void touch(LocalDateTime now) { this.updatedAt=now; }
 
     public String getTitle() { return title; }
     public String getDescription() { return description; }

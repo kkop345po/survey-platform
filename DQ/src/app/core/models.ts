@@ -1,7 +1,7 @@
 export type QuestionType = 'single' | 'multiple' | 'text';
 export interface QuestionOption { id: string; label: string; }
 export interface Question { id: string; title: string; type: QuestionType; required: boolean; options: QuestionOption[]; }
-export interface Survey { owned?: boolean; unlisted?: boolean; shareToken?: string; id: number; name: string; description: string; startDate: string; endDate: string; published: boolean; questions: Question[]; updatedAt: string; questionCount?: number; responseCount?: number; serverStatus?: SurveyStatus; }
+export interface Survey { closedAt?: string | null; owned?: boolean; unlisted?: boolean; shareToken?: string; id: number; name: string; description: string; startDate: string; endDate: string; published: boolean; questions: Question[]; updatedAt: string; questionCount?: number; responseCount?: number; serverStatus?: SurveyStatus; }
 export interface Respondent { name: string; phone: string; email: string; age: number | null; }
 export type Answers = Record<string, string | string[]>;
 export interface FillDraft { surveyId: number; version: string; respondent: Respondent; answers: Answers; }
