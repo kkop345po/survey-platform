@@ -40,6 +40,7 @@ export class SurveyFillComponent {
       const draft = this.store.draft(this.surveyId); const survey = this.survey; this.loadedVersion = survey?.updatedAt ?? '';if(member)void this.store.member.checkParticipation([this.surveyId],true);
       if (draft && survey && draft.version === survey.updatedAt) { this.respondent = structuredClone(draft.respondent); this.answers = structuredClone(draft.answers); this.notice = '已恢復這個分頁中尚未送出的填寫內容。'; }
       else if (draft) { this.notice = '問卷已更新，請依最新內容重新填寫。'; this.store.clearDraft(this.surveyId); }
+      if(member)this.respondent.email=member.email;
     });
   }
   get survey(): Survey | undefined { const s = this.store.survey(this.surveyId); return s?.published ? s : undefined; }

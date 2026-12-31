@@ -1,3 +1,4 @@
+import {verifyLocalEmail,removeTestEmails} from './local-email-helper.mjs';
 // Creates unique temporary members/quizzes, then removes only this run's records.
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
@@ -13,7 +14,7 @@ const headers={'X-Survey-Request':'1'};
 try{
  const owner=await browser.newContext({viewport:{width:390,height:1000}}),anonymous=await browser.newContext({viewport:{width:320,height:1000}}),other=await browser.newContext();
  const p=await owner.newPage();p.setDefaultTimeout(20000);
- await p.goto(base+'/member/register');await p.locator('#account-name').fill(marker);await p.locator('#account-email').fill(email);await p.locator('#account-phone').fill('0900000000');await p.locator('#account-password').fill(password);await p.locator('#account-confirm').fill(password);await p.getByRole('button',{name:'註冊並登入',exact:true}).click();await p.waitForURL('**/member/history');
+ await p.goto(base+'/member/register');await p.locator('#account-name').fill(marker);await p.locator('#account-email').click();await p.locator('#account-email').fill(email);await p.locator('#account-phone').fill('0900000000');await p.locator('#account-password').click();await p.locator('#account-password').fill(password);await p.locator('#account-confirm').fill(password);await p.getByRole('button',{name:'註冊並登入',exact:true}).click();await p.waitForURL('**/member/verify-email');await verifyLocalEmail(owner.request,base,email);await p.goto(base+'/member/history');
  await p.getByRole('link',{name:'我的問卷',exact:true}).first().click();await p.getByRole('link',{name:'＋ 建立我的問卷',exact:true}).click();await p.locator('#survey-title').fill(marker+'-private');await p.locator('#survey-description').fill('Temporary owner workflow validation');
  check(await p.getByRole('radio',{name:/僅限連結/}).isChecked(),'new member questionnaire defaults to link-only');
  await p.getByRole('button',{name:'下一步 →',exact:true}).click();await p.getByRole('button',{name:'＋ 新增題目',exact:true}).click();await p.locator('#question-title').fill('Your comment');await p.locator('#question-type').selectOption('text');await p.getByRole('button',{name:'加入題目',exact:true}).click();await p.getByRole('button',{name:'下一步 →',exact:true}).click();await p.getByRole('button',{name:'僅儲存草稿',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'儲存草稿',exact:true}).click();await p.waitForURL('**/member/quizzes');
@@ -21,6 +22,7 @@ try{
  check(!!id,'member creates an owned draft using the editor');
  check((await anonymous.request.get(base+`/api/quizzes/${id}?access=${token}`)).status()===404,'draft stays hidden even with a valid share link');
  await other.request.post(base+'/api/member/register',{headers,data:{name:marker+'-other',email:otherEmail,phone:'0900000000',password}});
+ await verifyLocalEmail(other.request,base,otherEmail);
  check((await other.request.get(base+`/api/member/quizzes/${id}`)).status()===404,'another member cannot read the owner editor');
  const card=p.locator('.own-quiz').filter({has:p.getByRole('heading',{name:marker+'-private',exact:true})});
  await card.getByRole('button',{name:'發布問卷',exact:true}).click();await p.getByRole('dialog').getByRole('button',{name:'確認發布',exact:true}).click();await card.getByRole('button',{name:'取得填寫連結',exact:true}).waitFor();
@@ -66,5 +68,6 @@ try{
  if(ids.some(id=>!Number.isSafeInteger(id)||id<=0))throw Error('Invalid temporary record scope');
  if(ids.length){const scope=ids.join(',');sql(`START TRANSACTION;DELETE FROM quiz_answer_detail WHERE quiz_id IN (${scope});DELETE FROM quiz_submission WHERE quiz_id IN (${scope});DELETE o FROM question_option o JOIN question q ON q.id=o.question_id WHERE q.quiz_id IN (${scope});DELETE FROM question WHERE quiz_id IN (${scope});DELETE FROM quiz WHERE id IN (${scope});COMMIT;`);}
  sql(`DELETE FROM member_account WHERE email IN ('${email}','${otherEmail}')`);
+ await removeTestEmails([email,otherEmail]);
  console.log('Removed only this run\'s temporary quizzes, answers and members.');
 }

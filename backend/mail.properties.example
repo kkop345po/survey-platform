@@ -1,0 +1,6 @@
+# Copy to backend/.local/mail.properties. Local test inbox only; no real SMTP credentials.
+survey.mail.mode=local
+spring.mail.host=127.0.0.1
+spring.mail.port=1025
+survey.mail.local-inbox-url=http://localhost:8025
+# Production requires a real SMTP service; use private environment variables, never commit credentials.

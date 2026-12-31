@@ -28,11 +28,12 @@ public class RequestRateLimitFilter extends OncePerRequestFilter {
     @Override protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws IOException, ServletException {
         String path=req.getRequestURI().substring(req.getContextPath().length());
         boolean login=path.equals("/api/admin/session") || path.equals("/api/admin/session/password") || path.equals("/api/member/session") || path.equals("/api/member/register");
+        boolean email=path.matches("/api/member/email/(verification|change)/request");
         boolean submit=path.matches("/api/quizzes/\\d+/submissions");
-        if (!enabled || !"POST".equals(req.getMethod()) || (!login && !submit)) { chain.doFilter(req,res); return; }
-        long duration=login?60_000:600_000;
-        int limit=login?10:30;
-        String key=(login?"login:":"submit:")+req.getRemoteAddr();
+        if (!enabled || !"POST".equals(req.getMethod()) || (!login && !submit && !email)) { chain.doFilter(req,res); return; }
+        long duration=email?3_600_000:login?60_000:600_000;
+        int limit=email?10:login?10:30;
+        String key=(email?"email:":login?"login:":"submit:")+req.getRemoteAddr();
         long now=clock.millis();
         long retry=0;
         synchronized(windows) {

@@ -28,8 +28,9 @@ down 只停止服務，保留 volume。**不要使用 down -v、刪除 volume、
 1. 取得 Linux VPS 與網域，在 DNS 建立指向該主機的紀錄；主機防火牆僅開放必要 SSH、80、443。
 2. 將 `deploy/production.env.example` 複製為根目錄 `.env`，將 `survey.example.com` 改成自己的網址。此檔被 Git 忽略。
 3. 確認 `SURVEY_SITE_ADDRESS` 為真實網域、`SURVEY_ALLOWED_ORIGINS=https://該網域`、`SURVEY_COOKIE_SECURE=true`、公開綁定 `0.0.0.0` 與主機 80／443。
-4. 執行相同啟動指令。Caddy 在 DNS 及防火牆正確時申請並續期 HTTPS 憑證，憑證存於 caddy_data volume。錯誤網域不會自動變成有效 HTTPS。
-5. 由外部瀏覽器確認 HTTPS、登入、重新整理、送出作答及統計；cookie 應有 HttpOnly、Secure、SameSite=Strict。未完成這一步，不算已上線驗收。
+4. 先另接真實 SMTP：`SURVEY_MAIL_MODE=smtp`、`SURVEY_MAIL_HOST`、`SURVEY_MAIL_PORT`、`SURVEY_MAIL_FROM`、`SURVEY_MAIL_AUTH=true`、`SURVEY_MAIL_TLS=true` 及私人帳密。預設 Mailpit 只供本機，公開網址缺少上述設定會拒絕啟動；見 [Email 設定](email-accounts.md)。
+5. 執行相同啟動指令。Caddy 在 DNS 及防火牆正確時申請並續期 HTTPS 憑證，憑證存於 caddy_data volume。錯誤網域不會自動變成有效 HTTPS。
+6. 由外部瀏覽器確認 HTTPS、登入、重新整理、送出作答及統計；cookie 應有 HttpOnly、Secure、SameSite=Strict。未完成這一步，不算已上線驗收。
 
 不要直接開放 backend 8080。Forwarded headers 只應由唯一可信的 Caddy 入口提供；Caddy 使用自己的來源鏈處理，勿另加接受任意用戶 X-Forwarded-For 的規則。
 
@@ -44,7 +45,7 @@ down 只停止服務，保留 volume。**不要使用 down -v、刪除 volume、
 
 ## Flyway 與既有資料
 
-V1 建立問卷／題目／選項／作答資料表；V2 建立會員與可空作答關聯。新 Docker volume 自動執行，後續重啟以 history 驗證，不重建資料。
+V1 建立問卷／題目／選項／作答資料表；V2 建立會員與可空作答關聯；V3 會員自建問卷；V4 提前關閉；V5 Email 驗證及信箱變更。新 Docker volume 自動執行，後續重啟以 history 驗證，不重建資料。
 
 本機舊環境預設 `spring.flyway.enabled=false`，保留現有手動建表與最小權限帳號。**尚未對你的既有資料庫 baseline 或 migration。** `baseline-on-migrate=false`、`clean-disabled=true`，遇到已有表但無 history 的資料庫會停止，不默認略過版本。
 

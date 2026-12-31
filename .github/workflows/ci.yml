@@ -53,7 +53,7 @@ jobs:
           curl -fsS http://localhost:8088/ | grep '<app-root>'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8088/api/admin/quizzes)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' http://localhost:8088/api/member/session)" = 403
-          docker compose exec -T database sh -c 'MYSQL_PWD="$(cat /run/secrets/mysql_root_password)" mysql -uroot -N -e "SELECT COUNT(*) FROM survey_db.flyway_schema_history WHERE success=1"' | grep '^2$'
+          docker compose exec -T database sh -c 'MYSQL_PWD="$(cat /run/secrets/mysql_root_password)" mysql -uroot -N -e "SELECT COUNT(*) FROM survey_db.flyway_schema_history WHERE success=1"' | grep '^5$'
           docker compose restart backend
           sleep 15
           curl --retry 12 --retry-delay 3 --retry-all-errors -fsS http://localhost:8088/api/health/database | grep '"UP"'

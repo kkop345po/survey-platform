@@ -60,7 +60,10 @@ cd survey-platform
 2. `backend/database/03-create-survey-tables.sql`
 3. `backend/database/04-member-account.sql`
 4. `backend/database/05-link-member-submissions.sql`
-5. 先完成下方初始化，將 `backend/database/02-create-app-user.example.sql` 複製到被忽略的 `backend/.local/create-app-user.sql`，用 Workbench 開啟這份本機副本，將密碼佔位文字換成自己設定的強密碼後執行。不要修改或提交已填入密碼的公開範本。若同名帳號已存在，請沿用正確密碼，勿刪除或重建帳號。
+5. `backend/database/06-member-owned-questionnaires.sql`
+6. `backend/database/07-early-close-member-questionnaires.sql`
+7. `backend/database/08-email-verification.sql`
+8. 先完成下方初始化，將 `backend/database/02-create-app-user.example.sql` 複製到被忽略的 `backend/.local/create-app-user.sql`，用 Workbench 開啟這份本機副本，將密碼佔位文字換成自己設定的強密碼後執行。不要修改或提交已填入密碼的公開範本。若同名帳號已存在，請沿用正確密碼，勿刪除或重建帳號。
 
 應用程式帳號只授予 `survey_db` 的 SELECT、INSERT、UPDATE、DELETE。建表與 migration 使用管理連線，後端採 `ddl-auto=validate`，不會自行重建資料庫。
 
@@ -79,7 +82,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-local.ps1
 if (-not (Test-Path .local/create-app-user.sql)) { Copy-Item database/02-create-app-user.example.sql .local/create-app-user.sql }
 ```
 
-回到 Workbench 完成帳號 SQL，再啟動後端。舊的 `python database/setup-admin.py` 仍可選用，與 PowerShell 工具皆保留既有管理金鑰。
+回到 Workbench 完成帳號 SQL，再從專案根目錄執行 `powershell -NoProfile -ExecutionPolicy Bypass -File deploy/start-local-mail.ps1` 啟動本機測試信箱（HTTP 8025、SMTP 1025）。之後回到 backend 啟動後端。驗證信操作見 [Email 與登入設定](email-accounts.md)。舊的 `python database/setup-admin.py` 仍可選用，與 PowerShell 工具皆保留既有管理金鑰。
 
 ```powershell
 .\gradlew.bat bootRun --console=plain
@@ -131,7 +134,7 @@ Invoke-RestMethod http://localhost:4200/api/health/database
 | 找不到 npm.cmd | 部分 Node 管理器提供 npm.exe；使用 README 的 `npm` 指令即可 |
 | Access denied／密碼錯誤 | 核對本機 mysql.properties 與專用帳號密碼；設定檔不會被初始化工具自動覆寫 |
 | Connection refused／資料庫無法連線 | 啟動 MySQL Server，確認連接埠與 JDBC URL；Workbench 開著不代表 Server 已啟動 |
-| Schema validation／缺 member_id | 在管理連線依順序執行 01、03、04、05 SQL，勿改成 ddl-auto=create 或刪表 |
+| Schema validation／缺 member_id | 在管理連線依順序執行 01、03、04、05、06、07、08 SQL，勿改成 ddl-auto=create 或刪表 |
 | 8080／4200 已使用 | 不要重複啟動服務；若改後端連接埠，亦須調整 DQ/proxy.conf.json 並重啟前端 |
 | MySQL datadir 出現 Illegal byte sequence | MySQL 自行建立的資料目錄請使用英文路徑；不要搬動正在使用的資料目錄 |
 | npm ci／Gradle 首次下載失敗 | 確認套件與 Gradle 下載站網路或公司代理設定，再重試；不需複製 node_modules |

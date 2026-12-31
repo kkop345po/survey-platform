@@ -16,12 +16,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class AccountService {
     private final MemberAccountRepository accounts;private final PasswordEncoder encoder;private final Clock clock;
     private final QuizSubmissionRepository submissions;private final QuizQueryService query;private final QuizResponseService responses;
-    private final String dummyHash;
-    public AccountService(MemberAccountRepository accounts,PasswordEncoder encoder,Clock clock,QuizSubmissionRepository submissions,QuizQueryService query,QuizResponseService responses){this.accounts=accounts;this.encoder=encoder;this.clock=clock;this.submissions=submissions;this.query=query;this.responses=responses;this.dummyHash=encoder.encode(java.util.UUID.randomUUID().toString());}
+    private final String dummyHash;private final EmailVerificationService verification;
+    public AccountService(MemberAccountRepository accounts,PasswordEncoder encoder,Clock clock,QuizSubmissionRepository submissions,QuizQueryService query,QuizResponseService responses,EmailVerificationService verification){this.accounts=accounts;this.encoder=encoder;this.clock=clock;this.submissions=submissions;this.query=query;this.responses=responses;this.verification=verification;this.dummyHash=encoder.encode(java.util.UUID.randomUUID().toString());}
     public MemberAccount register(Register input,boolean admin){
         String email=email(input.email());password(input.password());
         if(accounts.existsByEmail(email))throw new ResponseStatusException(HttpStatus.CONFLICT,"這個 Email 已經註冊，請使用登入。");
-        return accounts.saveAndFlush(new MemberAccount(input.name().trim(),email,input.phone(),encoder.encode(input.password()),admin?"ADMIN":"MEMBER",LocalDateTime.now(clock)));
+        var account=accounts.saveAndFlush(new MemberAccount(input.name().trim(),email,input.phone(),encoder.encode(input.password()),admin?"ADMIN":"MEMBER",LocalDateTime.now(clock)));verification.registration(account);accounts.flush();return account;
     }
     @Transactional(readOnly=true) public MemberAccount login(Login input,boolean admin){
         String email=email(input.email());var account=accounts.findByEmail(email).orElse(null);
@@ -49,9 +49,9 @@ public class AccountService {
     @Transactional(readOnly=true) public OwnDetail ownDetail(Long memberId,Long submissionId){
         if(submissionId<=0)bad("作答編號必須是正整數。");
         var row=submissions.findByIdAndMemberId(submissionId,memberId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到你的這筆作答。"));
-        return new OwnDetail(query.detail(row.getQuizId()),responses.detail(row.getQuizId(),row.getId()));
+        return new OwnDetail(query.detail(row.getQuizId(),true),responses.detail(row.getQuizId(),row.getId()));
     }
-    public static Profile view(MemberAccount a){return new Profile(a.getId(),a.getName(),a.getEmail(),a.getPhone(),a.getRole(),a.getVersion());}
+    public static Profile view(MemberAccount a){return new Profile(a.getId(),a.getName(),a.getEmail(),a.getPhone(),a.getRole(),a.getVersion(),a.isEmailVerified());}
     @Transactional(readOnly=true) public java.util.List<Long> participation(MemberAccount account,java.util.List<Long> ids){
         if(ids==null||ids.isEmpty()||ids.size()>100||ids.stream().anyMatch(id->id==null||id<=0))bad("一次可查詢 1 至 100 個有效問卷編號。");
         return submissions.participated(ids,account.getId(),account.getEmail().trim().toLowerCase(Locale.ROOT));

@@ -13,11 +13,11 @@ import org.springframework.http.HttpStatus;
 public class MemberQuizController {
  private final MemberQuizService service;private final AccountSession sessions;
  public MemberQuizController(MemberQuizService service,AccountSession sessions){this.service=service;this.sessions=sessions;}
- @GetMapping public ApiResponse<List<OwnQuiz>> list(HttpServletRequest request){return ApiResponse.ok(service.list(sessions.require(request).getId()));}
- @GetMapping("/{id}") public ApiResponse<OwnQuiz> detail(@PathVariable Long id,HttpServletRequest request){return ApiResponse.ok(service.detail(sessions.require(request).getId(),id));}
- @GetMapping("/{id}/statistics") public ApiResponse<com.example.survey.dto.QuizViews.Statistics> statistics(@PathVariable Long id,HttpServletRequest request){return ApiResponse.ok(service.statistics(sessions.require(request).getId(),id));}
- @PostMapping @ResponseStatus(HttpStatus.CREATED) public ApiResponse<OwnQuiz> create(@Valid @RequestBody Input input,HttpServletRequest request){return ApiResponse.ok(service.create(sessions.require(request).getId(),input));}
- @PutMapping("/{id}") public ApiResponse<OwnQuiz> update(@PathVariable Long id,@Valid @RequestBody Input input,HttpServletRequest request){return ApiResponse.ok(service.update(sessions.require(request).getId(),id,input));}
- @PostMapping("/{id}/publish") public ApiResponse<OwnQuiz> publish(@PathVariable Long id,@Valid @RequestBody Publish input,HttpServletRequest request){return ApiResponse.ok(service.publish(sessions.require(request).getId(),id,input));}
- @PostMapping("/{id}/close") public ApiResponse<OwnQuiz> close(@PathVariable Long id,@Valid @RequestBody Publish input,HttpServletRequest request){return ApiResponse.ok(service.close(sessions.require(request).getId(),id,input));}
+ @GetMapping public ApiResponse<List<OwnQuiz>> list(HttpServletRequest request){return ApiResponse.ok(service.list(sessions.requireVerified(request).getId()));}
+ @GetMapping("/{id}") public ApiResponse<OwnQuiz> detail(@PathVariable Long id,HttpServletRequest request){return ApiResponse.ok(service.detail(sessions.requireVerified(request).getId(),id));}
+ @GetMapping("/{id}/statistics") public ApiResponse<com.example.survey.dto.QuizViews.Statistics> statistics(@PathVariable Long id,HttpServletRequest request){return ApiResponse.ok(service.statistics(sessions.requireVerified(request).getId(),id));}
+ @PostMapping @ResponseStatus(HttpStatus.CREATED) public ApiResponse<OwnQuiz> create(@Valid @RequestBody Input input,HttpServletRequest request){return ApiResponse.ok(service.create(sessions.requireVerified(request).getId(),input));}
+ @PutMapping("/{id}") public ApiResponse<OwnQuiz> update(@PathVariable Long id,@Valid @RequestBody Input input,HttpServletRequest request){return ApiResponse.ok(service.update(sessions.requireVerified(request).getId(),id,input));}
+ @PostMapping("/{id}/publish") public ApiResponse<OwnQuiz> publish(@PathVariable Long id,@Valid @RequestBody Publish input,HttpServletRequest request){return ApiResponse.ok(service.publish(sessions.requireVerified(request).getId(),id,input));}
+ @PostMapping("/{id}/close") public ApiResponse<OwnQuiz> close(@PathVariable Long id,@Valid @RequestBody Publish input,HttpServletRequest request){return ApiResponse.ok(service.close(sessions.requireVerified(request).getId(),id,input));}
 }

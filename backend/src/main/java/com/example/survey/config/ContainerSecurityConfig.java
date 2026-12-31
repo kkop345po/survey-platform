@@ -11,8 +11,15 @@ import org.springframework.context.annotation.Profile;
 @Profile("container")
 public class ContainerSecurityConfig {
     public ContainerSecurityConfig(@Value("${survey.security.allowed-origins}") String origins,
-            @Value("${server.servlet.session.cookie.secure:true}") boolean secure) {
+            @Value("${server.servlet.session.cookie.secure:true}") boolean secure,
+            @Value("${survey.mail.mode:local}") String mailMode,
+            @Value("${survey.email-verification.enabled:true}") boolean verificationEnabled,
+            @Value("${spring.mail.properties.mail.smtp.starttls.required:false}") boolean mailTls) {
         validate(origins,secure);
+        for(String origin:origins.split(",")){
+            var host=URI.create(origin.trim()).getHost();boolean local=Set.of("localhost","127.0.0.1","::1","[::1]").contains(host);
+            if(!local&&(!"smtp".equals(mailMode)||!verificationEnabled||!mailTls))throw new IllegalArgumentException("Public deployment requires verified email and a real TLS SMTP service; Mailpit is local testing only");
+        }
     }
     public static void validate(String origins, boolean secure) {
         if(origins.isBlank())throw new IllegalArgumentException("An explicit deployment origin is required");

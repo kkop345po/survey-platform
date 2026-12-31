@@ -41,4 +41,11 @@ class RequestRateLimitTests {
         var disabled=new RequestRateLimitFilter(Clock.systemUTC(),false);
         for(int i=0;i<12;i++)assertEquals(204,request(disabled,"/api/admin/session","10.0.0.1",null));
     }
+    @Test void emailRequestsShareHourlyQuotaAndResetIndependently() throws Exception {
+        var clock=new MutableClock();var filter=new RequestRateLimitFilter(clock,true);
+        for(int i=0;i<10;i++)assertEquals(204,request(filter,"/api/member/email/verification/request","10.0.0.3",null));
+        assertEquals(429,request(filter,"/api/member/email/change/request","10.0.0.3",null));
+        assertEquals(204,request(filter,"/api/member/session","10.0.0.3",null));
+        clock.now=3600001;assertEquals(204,request(filter,"/api/member/email/change/request","10.0.0.3",null));
+    }
 }

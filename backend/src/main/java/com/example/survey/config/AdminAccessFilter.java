@@ -35,7 +35,7 @@ public class AdminAccessFilter extends OncePerRequestFilter {
         boolean sessionEndpoint=(path.equals("/api/admin/session") && Set.of("GET","POST").contains(request.getMethod())) || (path.equals("/api/admin/session/password") && request.getMethod().equals("POST"));
         HttpSession session=request.getSession(false);
         if(path.startsWith("/api/admin/") && !sessionEndpoint && session!=null && session.getAttribute("survey.memberId")!=null){
-            try{var account=accounts.require(request);if(!"ADMIN".equals(account.getRole())){reject(response,401,"請先登入管理工作台。");return;}}
+            try{var account=accounts.require(request);if(!account.isEmailVerified()){reject(response,403,"請先驗證 Email。");return;}if(!"ADMIN".equals(account.getRole())){reject(response,401,"請先登入管理工作台。");return;}}
             catch(org.springframework.web.server.ResponseStatusException error){reject(response,401,"登入已失效，請重新登入。");return;}
         }
         if (path.startsWith("/api/admin/") && !sessionEndpoint && (session==null || !Boolean.TRUE.equals(session.getAttribute("survey.admin")))) {

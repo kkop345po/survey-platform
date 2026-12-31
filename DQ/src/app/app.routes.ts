@@ -1,14 +1,16 @@
 import { Routes } from '@angular/router';
 import { surveyDetailResolver, adminSurveyDetailResolver, surveyStatisticsResolver, ownerSurveyResolver, ownerStatisticsResolver } from './core/survey-resolvers';
-import { adminGuard,publicGuard,memberGuard } from './core/admin-guard';
+import { adminGuard,publicGuard,memberGuard,signedInGuard } from './core/admin-guard';
 export const routes: Routes = [
+  {path:'member/verify-email',canActivate:[signedInGuard],title:'驗證 Email｜問卷平台',loadComponent:()=>import('./pages/member/member-email.component').then(m=>m.MemberEmailComponent)},
+  {path:'member/quizzes/:id/copy',canActivate:[memberGuard],resolve:{loaded:ownerSurveyResolver},data:{owner:true,copy:true},title:'複製我的問卷｜問卷平台',loadComponent:()=>import('./pages/survey-editor/survey-editor.component').then(m=>m.SurveyEditorComponent)},
   {path:'member/quizzes',canActivate:[memberGuard],title:'我的問卷｜問卷平台',loadComponent:()=>import('./pages/member/member-quizzes.component').then(m=>m.MemberQuizzesComponent)},
   {path:'member/quizzes/:id/results',canActivate:[memberGuard],resolve:{loaded:ownerStatisticsResolver},data:{owner:true},title:'我的問卷統計｜問卷平台',loadComponent:()=>import('./pages/survey-results/survey-results.component').then(m=>m.SurveyResultsComponent)},
   {path:'member/quizzes/new',canActivate:[memberGuard],data:{owner:true},title:'建立我的問卷｜問卷平台',loadComponent:()=>import('./pages/survey-editor/survey-editor.component').then(m=>m.SurveyEditorComponent)},
   {path:'member/quizzes/:id/edit',canActivate:[memberGuard],resolve:{loaded:ownerSurveyResolver},data:{owner:true},title:'編輯我的問卷｜問卷平台',loadComponent:()=>import('./pages/survey-editor/survey-editor.component').then(m=>m.SurveyEditorComponent)},
   {path:'member/login',title:'會員登入｜問卷平台',loadComponent:()=>import('./pages/member/member-auth.component').then(m=>m.MemberAuthComponent)},
   {path:'member/register',title:'會員註冊｜問卷平台',data:{register:true},loadComponent:()=>import('./pages/member/member-auth.component').then(m=>m.MemberAuthComponent)},
-  {path:'member/profile',canActivate:[memberGuard],title:'會員資料｜問卷平台',loadComponent:()=>import('./pages/member/member-profile.component').then(m=>m.MemberProfileComponent)},
+  {path:'member/profile',canActivate:[signedInGuard],title:'會員資料｜問卷平台',loadComponent:()=>import('./pages/member/member-profile.component').then(m=>m.MemberProfileComponent)},
   {path:'member/history',canActivate:[memberGuard],title:'我的填寫紀錄｜問卷平台',loadComponent:()=>import('./pages/member/member-history.component').then(m=>m.MemberHistoryComponent)},
   {path:'member/history/:id',canActivate:[memberGuard],title:'我的作答詳情｜問卷平台',loadComponent:()=>import('./pages/member/member-detail.component').then(m=>m.MemberDetailComponent)},
   {path:'admin/account',canActivate:[adminGuard],title:'管理員帳號設定｜問卷平台',data:{adminSetup:true},loadComponent:()=>import('./pages/member/member-auth.component').then(m=>m.MemberAuthComponent)},

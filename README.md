@@ -18,13 +18,16 @@ Linux：`sh deploy/start.sh`。開啟 **http://localhost:8088**。第一次會�
 
 沒有 Docker 時，依 [本機 Java／Angular／MySQL 啟動說明](docs/local-development.md) 完成第一次設定後，可在根目錄執行 `powershell -NoProfile -ExecutionPolicy Bypass -File start-local.ps1`。此工具先等後端與 MySQL 健康檢查通過再啟動前端，不會停止既有程序、覆寫設定或啟用本機 migration。
 
+本機 Email 測試使用 Mailpit，收信介面為 **http://localhost:8025**；`start-local.ps1` 會一併啟動。驗證信僅在本機接收，不會寄到外部信箱。既有本機資料庫升級前先做私人備份，再依 [Email 設定與升級說明](docs/email-accounts.md) 新增所需欄位與資料表；不要重新建庫。
+
 ## 功能
 
 - 即時搜尋、日期／狀態篩選與分頁。
 - 問卷新增、題目編輯／排序、範本匯入匯出、草稿／發布與狀態限制。
 - 單選、複選、文字回答；必填與格式驗證、唯讀確認、返回修改、Email 去重。
 - 私人作答列表／詳情、圓餅與長條統計、CSV 匯出；選項比例以本題全部選取次數為分母。
-- 會員「我的問卷」：建立／編輯自己的問卷、儲存草稿、公開發布或僅限專屬連結填寫、提前關閉收件；私人問卷統計只供擁有者／管理員查看。使用方式見 [會員問卷](docs/member-questionnaires.md)。
+- 會員「我的問卷」：建立／編輯自己的問卷、儲存草稿、公開發布或僅限專屬連結填寫、提前關閉收件、複製為獨立新草稿；私人問卷統計只供擁有者／管理員查看。使用方式見 [會員問卷](docs/member-questionnaires.md)。
+- 會員 Email 驗證／換信箱、本機測試收信、登入勾選後才記住帳號（不存密碼）；操作見 [Email 與登入設定](docs/email-accounts.md)。
 - 會員註冊／登入、修改資料／密碼、自己的作答紀錄；已填寫問卷灰底停用，後端按會員與 Email 阻擋重複送出。
 
 評分／是非／日期／時間題型、條件跳題、拖曳排序、交叉分析與 Excel 匯出仍屬後續功能，不把尚未完成項目列為可用功能。
@@ -34,7 +37,8 @@ Linux：`sh deploy/start.sh`。開啟 **http://localhost:8088**。第一次會�
 - Caddy 同網域提供前端與 `/api`，正式網域可啟用 HTTPS；後端與 MySQL 不直接公開。
 - HttpOnly、SameSite=Strict，正式 Secure cookie；Origin 白名單、自訂請求標頭及跨站 Fetch Metadata 檢查。
 - 正式容器對登入／註冊及送出作答限流，429 回應含 Retry-After。
-- 新環境由 Flyway 管理 V1／V2／V3／V4；既有本機資料庫不自動 baseline／清表。
+- 新環境由 Flyway 管理 V1～V5；V5 加入 Email 驗證。既有本機資料庫不自動 baseline／清表。
+- 更改信箱需確認目前密碼並驗證新信箱，成功後其他裝置需重新登入；既有問卷所有權與作答快照保留。公開部署須另接真實 SMTP，不能使用本機測試信箱代替。
 - [部署步驟、主機選擇、限流限制與既有資料接管](docs/deployment.md)。
 
 ## 開發與驗證
@@ -53,6 +57,19 @@ Node 22、JDK 21；後端單元／整合測試使用獨立 H2。GitHub Actions �
 部分舊 MySQL 瀏覽器測試仍依賴開發資料集；現階段未將它們當成全新下載必跑條件。容器 smoke 從空白資料庫開始，不需要開發者帳密。歷史驗證與介面說明移至 [本機開發文件](docs/local-development.md)、[霧藍驗證摘要](DQ/docs/mist-theme-verification.md)及 [功能對照](DQ/docs/requirements-comparison.md)。
 
 可用性改動與參考取捨見 [UI/UX 紀錄](docs/usability-review.md)。
+
+### 本次 Email 與會員功能驗證
+
+| 範圍 | 已完成內容 |
+| --- | --- |
+| Email 驗證 | 本機 SMTP 收信、驗證碼過期、嘗試次數與重寄限制 |
+| 更改信箱 | 目前密碼及新信箱驗證、舊登入失效、原有問卷與作答保留 |
+| 複製自己的問卷 | 建立獨立草稿、重新建立題目／選項與分享連結、不複製作答 |
+| 登入設定 | 預設清空、自行勾選才記住 Email、不保存密碼 |
+
+本輪後端 **68 項**、Angular **59 項**、瀏覽器 **175 項**檢查通過，前後端建置成功；涵蓋 320／390／768／1440px 的相關會員頁操作。詳細測試範圍與限制見 [實際驗證紀錄](docs/email-verification-testing.md)。臨時會員、問卷、作答與驗證信均已限定範圍清理，既有資料保留。
+
+上述為本機驗證結果；未完成真實外寄、Docker 執行或公開部署，亦不把尚未確認的遠端 CI 結果列為通過。
 
 ## 資料與權利
 

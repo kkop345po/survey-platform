@@ -1,0 +1,37 @@
+package com.example.survey;
+import com.example.survey.config.AdminAccessFilter;
+import com.example.survey.service.EmailDelivery;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.*;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+@SpringBootTest(properties={"survey.email-verification.enabled=true","spring.datasource.url=jdbc:h2:mem:email_verification;DB_CLOSE_DELAY=-1"}) @ActiveProfiles("test") @Transactional
+class EmailVerificationTests {
+ @Autowired jakarta.persistence.EntityManager em;@Autowired WebApplicationContext context;@Autowired AdminAccessFilter filter;@Autowired JdbcTemplate jdbc;@MockitoBean EmailDelivery delivery;
+ MockMvc mvc;AtomicReference<String> code=new AtomicReference<>();static final String PASS="EmailTestPassword123!";
+ @BeforeEach void setup(){mvc=MockMvcBuilders.webAppContextSetup(context).addFilters(filter).build();doAnswer(call->{var m=Pattern.compile("[0-9]{6}").matcher((String)call.getArgument(2));assertTrue(m.find());code.set(m.group());return null;}).when(delivery).send(anyString(),anyString(),anyString());}
+ MockHttpSession register(String email)throws Exception{return (MockHttpSession)mvc.perform(post("/api/member/register").header("X-Survey-Request","1").contentType("application/json").content("{\"name\":\"Email test\",\"phone\":\"0900000000\",\"email\":\""+email+"\",\"password\":\""+PASS+"\"}")).andExpect(status().isCreated()).andExpect(jsonPath("$.data.emailVerified").value(false)).andReturn().getRequest().getSession(false);}
+ ResultActions confirm(MockHttpSession session,String purpose,String value)throws Exception{return mvc.perform(post("/api/member/email/"+purpose+"/confirm").session(session).header("X-Survey-Request","1").contentType("application/json").content("{\"code\":\""+value+"\"}"));}
+ MockHttpSession verify(MockHttpSession s)throws Exception{return (MockHttpSession)confirm(s,"verification",code.get()).andExpect(status().isOk()).andExpect(jsonPath("$.data.emailVerified").value(true)).andReturn().getRequest().getSession(false);}
+ ResultActions change(MockHttpSession s,String email,String password)throws Exception{Long version=jdbc.queryForObject("select version from member_account where email='email@example.invalid'",Long.class);return mvc.perform(post("/api/member/email/change/request").session(s).header("X-Survey-Request","1").contentType("application/json").content("{\"email\":\""+email+"\",\"currentPassword\":\""+password+"\",\"version\":"+version+"}"));}
+ @Test void verificationGatesOwnedQuizzesAndRejectsCodeReplay()throws Exception{var s=register("email@example.invalid");String original=code.get();mvc.perform(get("/api/member/quizzes").session(s)).andExpect(status().isForbidden());mvc.perform(get("/api/member/email/status").session(s)).andExpect(status().isOk()).andExpect(jsonPath("$.data.verification.email").value("email@example.invalid")).andExpect(jsonPath("$.data.verification.code").doesNotExist());var current=verify(s);mvc.perform(get("/api/member/quizzes").session(current)).andExpect(status().isOk());confirm(current,"verification",original).andExpect(status().isConflict());assertNotEquals(original,jdbc.queryForObject("select code_hash from email_challenge",String.class));}
+ @Test void wrongAttemptsAreCountedAndResendIsThrottled()throws Exception{var s=register("email@example.invalid");String wrong=code.get().equals("000000")?"111111":"000000";for(int i=0;i<5;i++)confirm(s,"verification",wrong).andExpect(status().isBadRequest());confirm(s,"verification",code.get()).andExpect(status().isTooManyRequests());assertEquals(5,jdbc.queryForObject("select attempts from email_challenge",Integer.class));mvc.perform(post("/api/member/email/verification/request").session(s).header("X-Survey-Request","1")).andExpect(status().isTooManyRequests());jdbc.update("update email_challenge set sent_at=dateadd('MINUTE',-2,current_timestamp)");em.clear();mvc.perform(post("/api/member/email/verification/request").session(s).header("X-Survey-Request","1")).andExpect(status().isOk());verify(s);}
+ @Test void expiredCodeCannotVerify()throws Exception{var s=register("email@example.invalid");jdbc.update("update email_challenge set expires_at=dateadd('MINUTE',-1,current_timestamp)");em.clear();confirm(s,"verification",code.get()).andExpect(status().isConflict());assertEquals(0,jdbc.queryForObject("select email_verified from member_account",Integer.class));}
+ @Test void changeRequiresPasswordAndOnlyCommitsAfterNewInboxVerification()throws Exception{var s=verify(register("email@example.invalid"));Long id=jdbc.queryForObject("select id from member_account",Long.class);String hash=jdbc.queryForObject("select password_hash from member_account",String.class);change(s,"new@example.invalid","wrong-pass").andExpect(status().isBadRequest());change(s,"new@example.invalid",PASS).andExpect(status().isOk());assertEquals("email@example.invalid",jdbc.queryForObject("select email from member_account",String.class));String newCode=code.get();var result=confirm(s,"change",newCode).andExpect(status().isOk()).andExpect(jsonPath("$.data.email").value("new@example.invalid")).andReturn();assertEquals(id,jdbc.queryForObject("select id from member_account",Long.class));assertEquals(hash,jdbc.queryForObject("select password_hash from member_account",String.class));confirm((MockHttpSession)result.getRequest().getSession(false),"change",newCode).andExpect(status().isConflict());}
+ @Test void duplicateNewEmailIsRejectedAndAddressStaysUnchanged()throws Exception{var s=verify(register("email@example.invalid"));register("occupied@example.invalid");change(s,"occupied@example.invalid",PASS).andExpect(status().isConflict());assertEquals(1,jdbc.queryForObject("select count(*) from member_account where email='email@example.invalid'",Integer.class));}
+ @Test @Transactional(propagation=org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED) void mailFailureRollsBackRegistration()throws Exception{doThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Mail unavailable")).when(delivery).send(anyString(),anyString(),anyString());mvc.perform(post("/api/member/register").header("X-Survey-Request","1").contentType("application/json").content("{\"name\":\"Email test\",\"phone\":\"0900000000\",\"email\":\"failure@example.invalid\",\"password\":\""+PASS+"\"}")).andExpect(status().isServiceUnavailable());assertEquals(0,jdbc.queryForObject("select count(*) from member_account where email='failure@example.invalid'",Integer.class));}
+}

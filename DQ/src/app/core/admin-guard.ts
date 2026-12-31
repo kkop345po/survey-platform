@@ -11,8 +11,15 @@ export const adminGuard:CanActivateFn=async()=>{
 export const publicGuard:CanActivateFn=async()=>{
   const store=inject(SurveyStore);if(store.isServer)await store.initialize(false);return true;
 };
-export const memberGuard:CanActivateFn=async()=>{
+export const signedInGuard:CanActivateFn=async()=>{
   const store=inject(SurveyStore);const member=inject(MemberSession);const router=inject(Router);
   if(!store.isServer)return router.createUrlTree(['/']);
   return await member.refresh()?true:router.createUrlTree(['/member/login']);
+};
+
+export const memberGuard:CanActivateFn=async()=>{
+  const store=inject(SurveyStore), member=inject(MemberSession), router=inject(Router);
+  if(!store.isServer)return router.createUrlTree(['/']);
+  if(!await member.refresh())return router.createUrlTree(['/member/login']);
+  return member.profile()?.emailVerified===false?router.createUrlTree(['/member/verify-email']):true;
 };

@@ -28,7 +28,7 @@ try{
  check(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px fill page stays within viewport');
  const auth=await browser.newContext({viewport:{width:390,height:844}});const page=await auth.newPage();page.setDefaultTimeout(20000);let posts=0;
  page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/member/register'))posts++;});
- await page.goto(base+'/member/register');await page.locator('#account-name').fill('UX測試');await page.locator('#account-email').fill('bad-email');await page.locator('#account-phone').fill('123');await page.locator('#account-password').fill('short');await page.locator('#account-confirm').fill('different');
+ await page.goto(base+'/member/register');await page.locator('#account-name').fill('UX測試');await page.locator('#account-email').click();await page.locator('#account-email').fill('bad-email');await page.locator('#account-phone').fill('123');await page.locator('#account-password').click();await page.locator('#account-password').fill('short');await page.locator('#account-confirm').fill('different');
  await page.getByRole('button',{name:'註冊並登入',exact:true}).click();await page.waitForFunction(()=>document.activeElement?.id==='auth-error-summary');
  check(posts===0,'invalid registration does not send API writes');
  check(await page.locator('#account-email').getAttribute('aria-invalid')==='true','invalid email exposes accessible state');
@@ -39,7 +39,7 @@ try{
  await page.getByRole('button',{name:'顯示密碼',exact:true}).click();
  check(await page.locator('#account-password').getAttribute('type')==='text'&&posts===0,'show-password button does not submit form');
  await page.setViewportSize({width:320,height:844});check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320px registration including errors fits');
- await page.goto(base+'/member/register');await page.locator('#account-name').fill('UX驗證');await page.locator('#account-email').fill('ascii-ui@example.invalid');await page.locator('#account-phone').fill('0900000000');await page.locator('#account-password').fill('測試中文密碼不得使用');await page.locator('#account-confirm').fill('測試中文密碼不得使用');await page.getByRole('button',{name:'註冊並登入',exact:true}).click();await page.locator('#account-password-error').getByText(/不能包含中文/).waitFor();
+ await page.goto(base+'/member/register');await page.locator('#account-name').fill('UX驗證');await page.locator('#account-email').click();await page.locator('#account-email').fill('ascii-ui@example.invalid');await page.locator('#account-phone').fill('0900000000');await page.locator('#account-password').click();await page.locator('#account-password').fill('測試中文密碼不得使用');await page.locator('#account-confirm').fill('測試中文密碼不得使用');await page.getByRole('button',{name:'註冊並登入',exact:true}).click();await page.locator('#account-password-error').getByText(/不能包含中文/).waitFor();
  check(posts===0,'Chinese registration password is rejected without API write');
  check(await page.locator('#account-password').inputValue()==='測試中文密碼不得使用','invalid password stays editable for correction');
  console.log(`ALL ${checks} USABILITY CHECKS PASSED`);

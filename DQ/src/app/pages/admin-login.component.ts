@@ -18,7 +18,7 @@ export class AdminLoginComponent {
   readonly store=inject(SurveyStore);readonly router=inject(Router);key='';error='';busy=false;
   readonly member=inject(MemberSession);useKey=true;email='';password='';show=false;
   async login():Promise<void>{if(this.busy || (this.useKey?!this.key:!this.email||!this.password))return;this.busy=true;this.error='';
-    try {if(this.useKey){await this.store.login(this.key);await this.member.refresh();}else{await this.member.login(this.email,this.password,true);this.store.authenticated.set(true);}this.key='';this.password='';await this.router.navigate(['/admin']);}
+    try {if(this.useKey){await this.store.login(this.key);await this.member.refresh();}else{await this.member.login(this.email,this.password,true);this.store.authenticated.set(true);}this.key='';this.password='';await this.router.navigate([this.member.profile()?.emailVerified===false?'/member/verify-email':'/admin']);}
     catch(error){this.error=(error as Error).message;}finally{this.busy=false;}
   }
 }

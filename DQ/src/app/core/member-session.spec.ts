@@ -33,4 +33,16 @@ describe('Member session isolation',()=>{
     member.markSubmitted(7);stale.flush({success:true,data:[]});await loading;expect(member.submittedQuizIds().has(7)).toBeTrue();
     const logout=member.logout();http.expectOne('/api/member/session').flush({success:true,data:{authenticated:false,account:null}});await logout;expect(member.submittedQuizIds().size).toBe(0);expect(member.checkedQuizIds().size).toBe(0);
   });
+  it('refreshes email identity and discards participation caches after verification',async()=>{
+    member.profile.set(profile);member.markSubmitted(7);
+    const confirming=member.confirmEmail('123456',true);
+    const req=http.expectOne('/api/member/email/change/confirm');expect(req.request.body).toEqual({code:'123456'});
+    req.flush({success:true,data:{...profile,email:'updated@example.invalid',emailVerified:true,version:1}});await confirming;
+    expect(member.profile()?.email).toBe('updated@example.invalid');expect(member.checkedQuizIds().size).toBe(0);expect(member.submittedQuizIds().size).toBe(0);
+  });
+  it('does not restore an email confirmation response after logout',async()=>{
+    member.profile.set(profile);const confirming=member.confirmEmail('123456');const stale=http.expectOne('/api/member/email/verification/confirm');
+    const logout=member.logout();http.expectOne('/api/member/session').flush({success:true,data:null});await logout;
+    stale.flush({success:true,data:{...profile,emailVerified:true}});await confirming;expect(member.profile()).toBeNull();
+  });
 });

@@ -1,5 +1,13 @@
 name: survey-platform
 services:
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - 127.0.0.1:8025:8025
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"
+      MP_BLOCK_REMOTE_CSS_AND_FONTS: "true"
+    restart: unless-stopped
   database:
     image: mysql:8.0
     environment:
@@ -25,6 +33,14 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: container
       SURVEY_ALLOWED_ORIGINS: ${SURVEY_ALLOWED_ORIGINS:-http://localhost:8088}
+      SURVEY_MAIL_MODE: ${SURVEY_MAIL_MODE:-local}
+      SURVEY_MAIL_HOST: ${SURVEY_MAIL_HOST:-mailpit}
+      SURVEY_MAIL_PORT: ${SURVEY_MAIL_PORT:-1025}
+      SURVEY_MAIL_FROM: ${SURVEY_MAIL_FROM:-survey@example.invalid}
+      SURVEY_MAIL_AUTH: ${SURVEY_MAIL_AUTH:-false}
+      SURVEY_MAIL_TLS: ${SURVEY_MAIL_TLS:-false}
+      SURVEY_MAIL_USERNAME: ${SURVEY_MAIL_USERNAME:-}
+      SURVEY_MAIL_PASSWORD: ${SURVEY_MAIL_PASSWORD:-}
       SURVEY_COOKIE_SECURE: ${SURVEY_COOKIE_SECURE:-false}
     secrets:
       - spring.datasource.password

@@ -7,7 +7,7 @@ const check=(value,label)=>{if(!value)throw Error(label);console.log(`PASS ${++c
 try{
  const context=await browser.newContext({viewport:{width:390,height:900}});const page=await context.newPage();let writes=0;
  page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/member/'))writes++;});
- await page.goto(base+'/member/register');await page.locator('#account-password').fill('VisibilityTest123!');await page.locator('#account-confirm').fill('VisibilityTest123!');
+ await page.goto(base+'/member/register');await page.locator('#account-password').click();await page.locator('#account-password').fill('VisibilityTest123!');await page.locator('#account-confirm').fill('VisibilityTest123!');
  const toggle=page.getByRole('button',{name:'顯示密碼',exact:true});
  check(await toggle.isVisible(),'show-password action is visible');
  const inputBox=await page.locator('#account-password').boundingBox(),buttonBox=await toggle.boundingBox();

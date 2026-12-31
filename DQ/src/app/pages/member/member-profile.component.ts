@@ -2,8 +2,9 @@ import { Component, ElementRef, Injector, afterNextRender, inject } from '@angul
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MemberSession } from '../../core/member-session';
+import { EmailPanelComponent } from './member-email.component';
 import { Feedback } from '../../shared/ui';
-@Component({selector:'app-member-profile',imports:[FormsModule,RouterLink],templateUrl:'./member-profile.component.html'})
+@Component({selector:'app-member-profile',imports:[FormsModule,RouterLink,EmailPanelComponent],templateUrl:'./member-profile.component.html',styles:[`.member-forms{min-width:0;display:grid;gap:24px}.member-forms>.card{margin-bottom:0}`]})
 export class MemberProfileComponent {
   readonly member=inject(MemberSession);private readonly ui=inject(Feedback);name='';phone='';version=0;current='';password='';confirm='';visible:Record<string,boolean>={};busy=false;error='';notice='';attempted=false;
   private readonly host=inject<ElementRef<HTMLElement>>(ElementRef);

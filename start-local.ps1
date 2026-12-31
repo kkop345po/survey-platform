@@ -4,6 +4,7 @@ foreach($command in @('java','node','npm')) {
     if(-not(Get-Command $command -ErrorAction SilentlyContinue)){throw "Missing $command. Follow docs/local-development.md first."}
 }
 New-Item -ItemType Directory -Path .local -Force | Out-Null
+& (Join-Path $PSScriptRoot 'deploy/start-local-mail.ps1')
 function Test-DatabaseHealth([string]$url) {
     try { return (Invoke-RestMethod -Uri $url -TimeoutSec 3).status -eq 'UP' } catch { return $false }
 }

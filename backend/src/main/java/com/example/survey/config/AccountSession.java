@@ -18,6 +18,7 @@ public class AccountSession {
         return account;
     }
     public MemberAccount require(HttpServletRequest request){var account=current(request);if(account==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"請先登入會員。");return account;}
+    public MemberAccount requireVerified(HttpServletRequest request){var account=require(request);if(!account.isEmailVerified())throw new ResponseStatusException(HttpStatus.FORBIDDEN,"請先驗證 Email 後再使用這項功能。");return account;}
     public void establish(HttpServletRequest request,MemberAccount account){
         var old=request.getSession(false);if(old!=null)old.invalidate();var session=request.getSession(true);session.setMaxInactiveInterval(1800);
         session.setAttribute("survey.memberId",account.getId());session.setAttribute("survey.authVersion",account.getAuthVersion());

@@ -40,6 +40,7 @@ public class QuizWriteController {
     @PostMapping("/api/quizzes/{id}/submissions") @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<Receipt> submit(@PathVariable Long id,@Valid @RequestBody Submission input,jakarta.servlet.http.HttpServletRequest request,@RequestParam(required=false) String access) {
         var member=sessions.current(request);
+        if(member!=null&&!member.isEmailVerified())throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,"請先驗證 Email 後再送出會員作答。");
         if(input.memberId()!=null && member==null)throw new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED,"會員登入已失效，請重新登入後送出；填寫內容已保留。");
         if(input.memberId()!=null && !input.memberId().equals(member.getId()))throw new org.springframework.web.server.ResponseStatusException(HttpStatus.CONFLICT,"登入帳號已變更，請使用原帳號重新登入後確認作答。");
         if(member!=null && !member.getEmail().equalsIgnoreCase(input.email().trim()))throw new org.springframework.web.server.ResponseStatusException(HttpStatus.BAD_REQUEST,"會員作答請使用登入帳號的 Email。");
