@@ -57,6 +57,6 @@ public class AccountService {
         return submissions.participated(ids,account.getId(),account.getEmail().trim().toLowerCase(Locale.ROOT));
     }
     private static String email(String value){String email=value.trim().toLowerCase(Locale.ROOT);if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))bad("請輸入有效的電子郵件地址。");return email;}
-    private static void password(String value){if(value==null || value.length()<8 || value.length()>64 || !value.chars().allMatch(c->c>=32&&c<=126))bad("新密碼須為 8 至 64 個半形英文字母、數字或符號，不能包含中文或全形字元。");}
+    static void password(String value){if(value==null || value.length()<8 || value.length()>64 || !value.chars().allMatch(c->c>=32&&c<=126))bad("新密碼須為 8 至 64 個半形英文字母、數字或符號，不能包含中文或全形字元。");}
     private static void bad(String message){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,message);}
 }

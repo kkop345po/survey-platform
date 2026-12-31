@@ -23,5 +23,6 @@ public class MemberAccount extends IdentifiedEntity {
     public boolean isEmailVerified(){return emailVerified;}
     public void requireEmailVerification(){emailVerified=false;}
     public void verifyEmail(LocalDateTime now){emailVerified=true;authVersion++;updatedAt=now;}
+    public void resetPassword(String hash,LocalDateTime now){passwordHash=hash;emailVerified=true;authVersion++;updatedAt=now;}
     public void changeEmail(String email,LocalDateTime now){this.email=email;emailVerified=true;authVersion++;updatedAt=now;}
 }

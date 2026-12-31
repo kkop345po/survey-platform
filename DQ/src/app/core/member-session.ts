@@ -42,6 +42,8 @@ export class MemberSession {
   requestVerification():Promise<EmailStatus>{return this.request('POST','/api/member/email/verification/request',{});}
   requestEmailChange(email:string,currentPassword:string,version:number):Promise<EmailStatus>{return this.request('POST','/api/member/email/change/request',{email,currentPassword,version});}
   async confirmEmail(code:string,change=false):Promise<void>{const generation=++this.generation;const result=await this.request<MemberProfile>('POST','/api/member/email/'+(change?'change':'verification')+'/confirm',{code});if(generation===this.generation){this.profile.set(result);this.clearParticipation();}}
+  requestPasswordReset(email:string):Promise<{message:string;resendAfterSeconds:number;localInboxUrl:string|null}>{return this.request('POST','/api/member/password-reset/request',{email});}
+  async resetPassword(input:{email:string;code:string;newPassword:string;confirmPassword:string}):Promise<void>{const generation=++this.generation;await this.request('POST','/api/member/password-reset/confirm',input);if(generation===this.generation){this.profile.set(null);this.clearParticipation();}}
   history(keyword='',page=0,size=10):Promise<HistoryPage>{return this.request('GET','/api/member/submissions',undefined,new HttpParams().set('keyword',keyword).set('page',page).set('size',size));}
   async detail(id:number):Promise<{survey:Survey;response:SurveyResponse}>{const result=await this.request<{survey:QuizDetailDto;response:SurveyResponse}>('GET',`/api/member/submissions/${id}`);return {survey:this.surveys.toSurvey(result.survey),response:result.response};}
 }

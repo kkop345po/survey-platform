@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
-@RestControllerAdvice(assignableTypes = {QuizQueryController.class,QuizWriteController.class,QuizResponseController.class,AdminSessionController.class,AccountController.class,MemberQuizController.class,EmailVerificationController.class})
+@RestControllerAdvice(assignableTypes = {QuizQueryController.class,QuizWriteController.class,QuizResponseController.class,AdminSessionController.class,AccountController.class,MemberQuizController.class,EmailVerificationController.class,PasswordResetController.class})
 public class QueryExceptionHandler {
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> business(ResponseStatusException error) {

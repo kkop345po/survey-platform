@@ -48,4 +48,13 @@ class RequestRateLimitTests {
         assertEquals(204,request(filter,"/api/member/session","10.0.0.3",null));
         clock.now=3600001;assertEquals(204,request(filter,"/api/member/email/change/request","10.0.0.3",null));
     }
+    @Test void passwordResetMailSharesEmailQuotaAndConfirmHasItsOwnLimit() throws Exception {
+        var clock=new MutableClock();var filter=new RequestRateLimitFilter(clock,true);
+        for(int i=0;i<10;i++)assertEquals(204,request(filter,"/api/member/password-reset/request","10.0.0.4",null));
+        assertEquals(429,request(filter,"/api/member/email/verification/request","10.0.0.4",null));
+        for(int i=0;i<10;i++)assertEquals(204,request(filter,"/api/member/password-reset/confirm","10.0.0.4",null));
+        assertEquals(429,request(filter,"/api/member/password-reset/confirm","10.0.0.4",null));
+        assertEquals(204,request(filter,"/api/member/session","10.0.0.4",null));
+        clock.now=60001;assertEquals(204,request(filter,"/api/member/password-reset/confirm","10.0.0.4",null));
+    }
 }

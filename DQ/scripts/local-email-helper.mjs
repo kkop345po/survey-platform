@@ -1,9 +1,9 @@
 // Local SMTP inbox only. Never logs verification codes.
 const inbox=process.env.MAILPIT_URL||'http://localhost:8025';
-export async function emailCode(email){
+export async function emailCode(email,subject=""){
  for(let attempt=0;attempt<30;attempt++){
   const response=await fetch(inbox+'/api/v1/messages?limit=100');if(!response.ok)throw Error('Local test inbox unavailable');
-  const list=await response.json();const message=list.messages.find(m=>m.To?.some(t=>t.Address?.toLowerCase()===email.toLowerCase()));
+  const list=await response.json();const message=list.messages.find(m=>(!subject||m.Subject?.includes(subject))&&m.To?.some(t=>t.Address?.toLowerCase()===email.toLowerCase()));
   if(message){const detail=await(await fetch(inbox+'/api/v1/message/'+message.ID)).json();const match=(detail.Text||'').match(/驗證碼是：([0-9]{6})/);if(match)return match[1];}
   await new Promise(resolve=>setTimeout(resolve,250));
  }throw Error('Verification message not received by local inbox');

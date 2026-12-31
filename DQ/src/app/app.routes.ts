@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { surveyDetailResolver, adminSurveyDetailResolver, surveyStatisticsResolver, ownerSurveyResolver, ownerStatisticsResolver } from './core/survey-resolvers';
 import { adminGuard,publicGuard,memberGuard,signedInGuard } from './core/admin-guard';
 export const routes: Routes = [
+  {path:'member/forgot-password',title:'忘記密碼｜問卷平台',loadComponent:()=>import('./pages/member/member-password-reset.component').then(m=>m.MemberPasswordResetComponent)},
   {path:'member/verify-email',canActivate:[signedInGuard],title:'驗證 Email｜問卷平台',loadComponent:()=>import('./pages/member/member-email.component').then(m=>m.MemberEmailComponent)},
   {path:'member/quizzes/:id/copy',canActivate:[memberGuard],resolve:{loaded:ownerSurveyResolver},data:{owner:true,copy:true},title:'複製我的問卷｜問卷平台',loadComponent:()=>import('./pages/survey-editor/survey-editor.component').then(m=>m.SurveyEditorComponent)},
   {path:'member/quizzes',canActivate:[memberGuard],title:'我的問卷｜問卷平台',loadComponent:()=>import('./pages/member/member-quizzes.component').then(m=>m.MemberQuizzesComponent)},

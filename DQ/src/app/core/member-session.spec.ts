@@ -45,4 +45,20 @@ describe('Member session isolation',()=>{
     const logout=member.logout();http.expectOne('/api/member/session').flush({success:true,data:null});await logout;
     stale.flush({success:true,data:{...profile,emailVerified:true}});await confirming;expect(member.profile()).toBeNull();
   });
+  it('requests reset without changing the current account or returning a code',async()=>{
+    member.profile.set(profile);const pending=member.requestPasswordReset('a@example.com');
+    const req=http.expectOne('/api/member/password-reset/request');expect(req.request.body).toEqual({email:'a@example.com'});
+    req.flush({success:true,data:{message:'If registered, a message will arrive.',resendAfterSeconds:60,localInboxUrl:null}});const result=await pending;
+    expect(result.resendAfterSeconds).toBe(60);expect(member.profile()).toEqual(profile);
+  });
+  it('clears account and participation after password reset without automatic login',async()=>{
+    member.profile.set(profile);member.markSubmitted(7);const pending=member.resetPassword({email:profile.email,code:'123456',newPassword:'NewPassword123!',confirmPassword:'NewPassword123!'});
+    http.expectOne('/api/member/password-reset/confirm').flush({success:true,data:{message:'Reset complete'}});await pending;
+    expect(member.profile()).toBeNull();expect(member.submittedQuizIds().size).toBe(0);
+  });
+  it('retains the current account when a reset code is rejected',async()=>{
+    member.profile.set(profile);const pending=member.resetPassword({email:profile.email,code:'123456',newPassword:'NewPassword123!',confirmPassword:'NewPassword123!'}).catch(()=>{});
+    http.expectOne('/api/member/password-reset/confirm').flush({message:'Invalid code'},{status:400,statusText:'Bad Request'});await pending;
+    expect(member.profile()).toEqual(profile);
+  });
 });

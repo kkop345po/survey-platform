@@ -10,7 +10,7 @@ import { MemberSession } from '../core/member-session';
     @if(useKey){
     <label><span class="field-label">管理金鑰</span><input name="key" type="password" [(ngModel)]="key" required autocomplete="current-password" maxlength="256" placeholder="請輸入本機管理金鑰"></label>
     <p class="muted">使用本機設定的管理金鑰。閒置 30 分鐘後需重新登入。</p>
-    }@else{<div class="form-field"><label for="admin-email">電子郵件</label><input id="admin-email" type="email" name="email" [(ngModel)]="email" required email autocomplete="username"></div><div class="form-field"><label for="admin-password">密碼</label><input id="admin-password" [type]="show?'text':'password'" name="password" [(ngModel)]="password" required minlength="8" maxlength="64" autocomplete="current-password"><button type="button" class="text-link" (click)="show=!show">{{show?'隱藏密碼':'顯示密碼'}}</button></div><p class="muted">首次請先使用管理金鑰登入，再於工作台設定管理員帳號。</p>}
+    }@else{<div class="form-field"><label for="admin-email">電子郵件</label><input id="admin-email" type="email" name="email" [(ngModel)]="email" required email autocomplete="username"></div><div class="form-field"><label for="admin-password">密碼</label><input id="admin-password" [type]="show?'text':'password'" name="password" [(ngModel)]="password" required minlength="8" maxlength="64" autocomplete="current-password"><button type="button" class="text-link" (click)="show=!show">{{show?'隱藏密碼':'顯示密碼'}}</button></div><p class="muted">首次請先使用管理金鑰登入，再於工作台設定管理員帳號。</p><p><a routerLink="/member/forgot-password">忘記帳號密碼？</a></p>}
     @if(error){<p class="alert" role="alert">{{error}}</p>}
     <div class="form-footer"><a routerLink="/">← 返回問卷列表</a><button class="button" [disabled]="busy || (useKey ? !key : !email || !password)">{{busy?'登入中…':'登入工作台'}}</button></div>
   </form></div>`})
