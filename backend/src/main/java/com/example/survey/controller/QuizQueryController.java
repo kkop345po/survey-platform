@@ -19,7 +19,7 @@ public class QuizQueryController {
         return ApiResponse.ok(service.search(keyword, startDate, endDate, page, size));
     }
     @GetMapping("/{id}")
-    public ApiResponse<Detail> detail(@PathVariable Long id) { return ApiResponse.ok(service.detail(id)); }
+    public ApiResponse<Detail> detail(@PathVariable Long id,@RequestParam(required=false) String access) { return ApiResponse.ok(service.sharedDetail(id,access)); }
     @GetMapping("/{id}/statistics")
     public ApiResponse<Statistics> statistics(@PathVariable Long id) { return ApiResponse.ok(service.statistics(id)); }
 }

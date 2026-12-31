@@ -1,0 +1,29 @@
+// Shared mist-blue feedback; Material calendar controls keep their native behavior.
+@mixin apply {
+  :root { --control-shadow:0 2px 4px #20354112; --control-shadow-hover:0 5px 12px #20354120; }
+  .button,.icon-button,.text-link,.pagination button,.status-filters button,.segment-control button,.editor-steps button,.row-actions a,.row-actions button,.tabs a,.member-section-nav a {
+    touch-action:manipulation;
+    transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 160ms ease,transform 160ms ease;
+  }
+  .button { box-shadow:var(--control-shadow); }
+  .text-link { border-radius:10px; min-height:44px; padding:8px; }
+  .icon-button { border-radius:12px; }
+  .row-actions a,.row-actions button { border-radius:12px; }
+  @media(hover:hover) and (pointer:fine) {
+    .button:not(:disabled):hover { transform:translateY(-2px); box-shadow:var(--control-shadow-hover); }
+    .button.secondary:not(:disabled):hover { border-color:var(--teal); background:var(--mint); color:var(--teal-dark); }
+    .icon-button:not(:disabled):hover,.text-link:not(:disabled):hover,.pagination button:not(:disabled):hover,.row-actions a:hover,.row-actions button:not(:disabled):hover {
+      background:var(--mint); box-shadow:var(--control-shadow); transform:translateY(-1px);
+    }
+    .status-filters button:not(:disabled):hover,.segment-control button:not(:disabled):hover,.editor-steps button:not(:disabled):hover { box-shadow:var(--control-shadow-hover); transform:translateY(-1px); }
+    .tabs a:hover,.member-section-nav a:hover { background:var(--mint); }
+  }
+  .button:not(:disabled):active,.icon-button:not(:disabled):active,.text-link:not(:disabled):active,.pagination button:not(:disabled):active,.status-filters button:not(:disabled):active,.segment-control button:not(:disabled):active,.editor-steps button:not(:disabled):active,.row-actions a:active,.row-actions button:not(:disabled):active {
+    transform:translateY(1px) scale(.98); box-shadow:none;
+  }
+  button:disabled { transform:none!important; box-shadow:none!important; }
+  .button.secondary:disabled:hover { background:white; border-color:var(--line); color:var(--ink); }
+  @media(prefers-reduced-motion:reduce) {
+    .button,.icon-button,.text-link,.pagination button,.status-filters button,.segment-control button,.editor-steps button,.row-actions a,.row-actions button,.tabs a,.member-section-nav a { transition:none; transform:none!important; }
+  }
+}

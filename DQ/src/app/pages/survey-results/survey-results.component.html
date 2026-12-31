@@ -1,4 +1,4 @@
-<div class="container narrow"><a class="back-link" [routerLink]="admin ? '/admin' : '/'">← 返回{{ admin ? '管理工作台' : '問卷列表' }}</a>
+<div class="container narrow"><a class="back-link" [routerLink]="listRoute">← 返回{{ owner?'我的問卷':admin ? '管理工作台' : '問卷列表' }}</a>
 @if (store.isServer && available && !statisticsReady) { <section class="card notice-box"><h1>統計暫時無法載入</h1><p>請確認後端正常運作後，再重新開啟統計頁。</p><a class="button" routerLink="/">返回問卷列表</a></section> }
 @else if (survey && available) {
   <div class="page-heading"><div><h1>{{ survey.name }}</h1><p class="lead">各題回答人數、選項比例與文字回覆。</p></div><div class="actions"><span class="badge" [attr.data-status]="status(survey)">{{ status(survey) }}</span><button class="button secondary small" (click)="share()">複製問卷連結</button><button class="button small" (click)="exportStatistics()">匯出統計 CSV</button></div></div>
@@ -14,10 +14,9 @@
     @if(!answered(q)) { <div class="empty" style="padding:25px!important">目前還沒有這一題的回答。</div> }
     @else if(q.type === 'text') { @for(text of texts(q); track $index) { <p class="text-response">{{ text }}</p> } }
     @else if(q.type === 'single' && chartTypes[q.id] !== 'bar') {
-      <div class="chart-layout"><div class="pie" [style.background]="gradient(q)" role="img" [attr.aria-label]="q.title + ' 的比例圖，詳細人數與比例列於下方'"><span class="pie-center">{{ answered(q) }}<small>份回答</small></span></div><div class="legend">@for(o of q.options; track o.id; let j = $index) { <div class="legend-row"><span class="legend-dot" [style.background]="color(j,q)"></span><span>{{ o.label }}</span><span class="count">{{ count(q,o.id) }} 人</span><strong>{{ percent(q,o.id) }}%</strong></div> }</div></div>
-    } @else { @for(o of q.options; track o.id; let j = $index) { <div class="bar-row"><div class="bar-row-head"><span>{{ o.label }}</span><span class="muted">{{ count(q,o.id) }} 人 <strong style="color:var(--ink);margin-left:12px">{{ percent(q,o.id) }}%</strong></span></div><div class="bar-track"><div class="bar-fill" [style.width.%]="percent(q,o.id)" [style.background]="color(j,q)"></div></div></div> } }
-    @if(q.type !== 'text' && answered(q)) { <p class="chart-note">{{ q.type === 'multiple' ? '複選題比例以回答此題的人數為分母，每人可選多項，比例合計可能超過 100%。' : '比例以回答此題的人數為分母，四捨五入至小數點後一位。' }}</p> }
+      <div class="chart-layout"><div class="pie" [style.background]="gradient(q)" role="img" [attr.aria-label]="q.title + ' 的比例圖，詳細人數與比例列於下方'"><span class="pie-center">{{ answered(q) }}<small>份回答</small></span></div><div class="legend">@for(o of q.options; track o.id; let j = $index) { <div class="legend-row"><span class="legend-dot" [style.background]="color(j,q)"></span><span>{{ o.label }}</span><span class="count">{{ count(q,o.id) }} 次</span><strong>{{ percent(q,o.id) }}%</strong></div> }</div></div>
+    } @else { @for(o of q.options; track o.id; let j = $index) { <div class="bar-row"><div class="bar-row-head"><span>{{ o.label }}</span><span class="muted">{{ count(q,o.id) }} 次 <strong style="color:var(--ink);margin-left:12px">{{ percent(q,o.id) }}%</strong></span></div><div class="bar-track"><div class="bar-fill" [style.width.%]="percent(q,o.id)" [style.background]="color(j,q)"></div></div></div> } }
     </section>
   }
-} @else { <section class="card notice-box"><h1>統計尚未開放</h1><p>只有進行中或已結束的問卷可以查看統計。</p><a class="button" [routerLink]="admin ? '/admin' : '/'">返回列表</a></section> }
+} @else { <section class="card notice-box"><h1>統計尚未開放</h1><p>只有進行中或已結束的問卷可以查看統計。</p><a class="button" [routerLink]="listRoute">返回列表</a></section> }
 </div>

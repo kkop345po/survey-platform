@@ -45,6 +45,13 @@ class MemberFeaturesTests {
         mvc.perform(post("/api/member/session").header("X-Survey-Request","1").contentType("application/json").content("{\"email\":\"member@example.com\",\"password\":\"wrong-pass\"}")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/admin/session/password").header("X-Survey-Request","1").contentType("application/json").content("{\"email\":\"member@example.com\",\"password\":\""+PASSWORD+"\"}")).andExpect(status().isUnauthorized());
     }
+    @Test void newPasswordsRejectChineseWithoutChangingExistingCredentials()throws Exception{
+        mvc.perform(post("/api/member/register").header("X-Survey-Request","1").contentType("application/json").content(registration("chinese@example.com").replace(PASSWORD,"測試中文密碼不得使用"))).andExpect(status().isBadRequest());
+        var member=register("ascii@example.com");
+        mvc.perform(put("/api/member/profile").session(member).header("X-Survey-Request","1").contentType("application/json").content("{\"name\":\"姓名\",\"phone\":\"0900000000\",\"version\":0,\"currentPassword\":\""+PASSWORD+"\",\"newPassword\":\"測試中文密碼不得使用\"}")).andExpect(status().isBadRequest());
+        login("ascii@example.com",PASSWORD);
+        assertEquals(0,jdbc.queryForObject("select version from member_account where email='ascii@example.com'",Integer.class));
+    }
     @Test void historyIsBoundToMemberIdAndForeignDetailIsHidden()throws Exception{
         var owner=register("owner@example.com");var other=register("other@example.com");
         var result=mvc.perform(post("/api/quizzes/85001/submissions").session(owner).header("X-Survey-Request","1").contentType("application/json").content(answer("owner@example.com"))).andExpect(status().isCreated()).andReturn();

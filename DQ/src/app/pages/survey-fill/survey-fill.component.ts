@@ -63,7 +63,7 @@ export class SurveyFillComponent {
     if (form.invalid || this.error) { this.error ||= '請修正基本資料的格式。'; this.focusValidation(form); return; }
     if (!this.store.isServer) this.store.refresh();
     if (this.store.duplicate(survey.id, this.respondent.email)) { this.error = '這個 Email 已經填寫過這份問卷，請勿重複填寫。'; return; }
-    try { this.store.saveDraft({ surveyId: survey.id, version: survey.updatedAt, respondent: this.respondent, answers: this.answers }); void this.router.navigate(['/surveys', survey.id, 'confirm']); }
+    try { this.store.saveDraft({ surveyId: survey.id, version: survey.updatedAt, respondent: this.respondent, answers: this.answers }); void this.router.navigate(['/surveys', survey.id, 'confirm'],{queryParamsHandling:'preserve'}); }
     catch (e) { this.error = (e as Error).message; }
   }
   async cancel(): Promise<void> {

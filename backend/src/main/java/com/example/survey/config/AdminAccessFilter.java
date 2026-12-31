@@ -26,7 +26,7 @@ public class AdminAccessFilter extends OncePerRequestFilter {
         String path=request.getServletPath();
         if (path.isEmpty()) path=request.getRequestURI().substring(request.getContextPath().length());
         if (!path.startsWith("/api/")) { chain.doFilter(request,response);return; }
-        if (path.startsWith("/api/admin/") || path.startsWith("/api/member/")) response.setHeader("Cache-Control","no-store");
+        if (path.startsWith("/api/admin/") || path.startsWith("/api/member/") || request.getParameter("access")!=null) response.setHeader("Cache-Control","no-store");
         boolean mutation=!Set.of("GET","HEAD","OPTIONS").contains(request.getMethod());
         String origin=request.getHeader("Origin");
         if (mutation && (!"1".equals(request.getHeader("X-Survey-Request")) || (origin!=null && !origins.contains(origin)) || "cross-site".equals(request.getHeader("Sec-Fetch-Site")))) {

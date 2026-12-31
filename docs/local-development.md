@@ -224,3 +224,7 @@ MySQL 與會員測試可使用 E2E_WIDTH 指定 390 或 320，以實際操作驗
 ## 等待後端後再啟動前端
 
 完成資料庫與本機設定後，可回到倉庫根目錄執行 `powershell -NoProfile -ExecutionPolicy Bypass -File start-local.ps1`。先確認後端及 MySQL UP，才啟動前端。若 8080 已被其他服務占用或 MySQL 尚未就緒，會停止並提供本機 log 路徑，不會停止原有程序或改資料。開發設定的資料來源切換目前收合在頁面上的「開發資料來源設定」；正式版不顯示此開發控制。
+
+### 既有本機資料庫：會員自建問卷
+
+本機 Flyway 預設關閉。已有資料時，先做私人備份，再以管理員執行 `backend/database/06-member-owned-questionnaires.sql`，只新增 member_quiz 表，不修改既有問卷／作答。已連線 Workbench 可執行 `backend/database/migrate-member-quizzes-workbench.py`，會核對既有資料筆數並將結果寫入忽略的 .local。新容器環境由 Flyway V3 自動建立。不要對既有庫自動 baseline 或重跑清表腳本。

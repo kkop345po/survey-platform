@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { MetricIconComponent } from '../../shared/metric-icon';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { ListState } from '../../shared/list-state';
 import { Survey } from '../../core/models';
 import { SurveyApi, queryError } from '../../core/survey-api';
 import { downloadFile, parseTemplate, templateJson, TEMPLATE_MAX_BYTES } from '../../core/survey-template';
-@Component({ selector: 'app-admin-list', imports: [MetricIconComponent, FormsModule, RouterLink, DateInputComponent, PaginationComponent], templateUrl: './admin-list.component.html' })
+@Component({ selector: 'app-admin-list', imports: [NgTemplateOutlet, MetricIconComponent, FormsModule, RouterLink, DateInputComponent, PaginationComponent], templateUrl: './admin-list.component.html', styleUrl: './admin-list.component.scss' })
 export class AdminListComponent extends ListState {
   private readonly api = inject(SurveyApi); private readonly router = inject(Router);
   transferring = false;

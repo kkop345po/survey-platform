@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,7 +7,7 @@ import { Survey, Question, QuestionType, dateKey, editable, statusOf, validSurve
 import { Feedback, AdminTabsComponent } from '../../shared/ui';
 import { DateInputComponent } from '../../shared/date-input';
 import { SurveyPreviewComponent } from '../../shared/survey-preview';
-@Component({ selector: 'app-survey-editor', imports: [FormsModule, RouterLink, AdminTabsComponent, DateInputComponent, SurveyPreviewComponent], templateUrl: './survey-editor.component.html', styles: [`
+@Component({ selector: 'app-survey-editor', imports: [FormsModule, RouterLink, AdminTabsComponent, DateInputComponent, SurveyPreviewComponent], templateUrl: './survey-editor.component.html', styleUrl: './survey-editor.component.scss', styles: [`
   .question-selection { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 22px 0 10px; }
   .question-selection .button { margin-left: auto; }
   .question-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; }
@@ -19,8 +19,22 @@ import { SurveyPreviewComponent } from '../../shared/survey-preview';
   }
 `] })
 export class SurveyEditorComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private errorText = '';
+  get error(): string { return this.errorText; }
+  set error(value: string) {
+    this.errorText = value;
+    if(value)this.focusAfterRender('#editor-error-summary');
+  }
+  private focusAfterRender(selector: string): void {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), {injector:this.injector});
+  }
+  focusField(event: Event, selector: string): void {event.preventDefault();this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus();}
+  readonly owner=!!inject(ActivatedRoute).snapshot.data['owner'];
+  get listRoute():string{return this.owner?'/member/quizzes':'/admin';}
   readonly store = inject(SurveyStore); readonly ui = inject(Feedback); readonly router = inject(Router); readonly today = dateKey(); readonly status = statusOf;
-  id = 0; step = 0; error = ''; notice = ''; saving = false; questionEditor: Question | null = null; editingIndex: number | null = null;
+  id = 0; step = 0; notice = ''; saving = false; questionEditor: Question | null = null; editingIndex: number | null = null;
   model: Survey = this.newSurvey(); originalVersion: string | null = null;
   sourceId = 0; private sourceRevision = '';
   imported = false; private importLoaded = false;
@@ -42,6 +56,7 @@ export class SurveyEditorComponent {
             options: q.options.map(o => ({ ...o, id: crypto.randomUUID() })) })) };
         this.notice = '已帶入原問卷的題目與選項，日期重設為今天起 30 天。請確認後儲存為新草稿；原問卷及作答不會變動。';
       }
+      if(this.owner){this.model.owned=true;this.model.unlisted=this.model.unlisted!==false;}
       if (this.locked) return;
       try {
         const raw = JSON.parse(sessionStorage.getItem(this.draftKey) ?? 'null');
@@ -64,7 +79,7 @@ export class SurveyEditorComponent {
   get existing(): Survey | undefined { return this.store.survey(this.id); }
   get notFound(): boolean { return this.imported ? !this.importLoaded : this.sourceId ? !this.store.survey(this.sourceId) : this.id !== 0 && !this.existing; }
   get locked(): boolean { return !!this.existing && !editable(this.existing); }
-  get draftKey(): string { const target = this.imported ? 'import' : this.sourceId ? `copy.${this.sourceId}` : this.id || 'new'; return this.store.isServer ? `dq.editor.mysql.${target}` : `dq.editor.${target}`; }
+  get draftKey(): string { const target = this.imported ? 'import' : this.sourceId ? `copy.${this.sourceId}` : this.id || 'new'; return this.store.isServer ? `dq.editor.mysql.${this.owner?'owner.'+this.store.member.profile()?.id+'.':''}${target}` : `dq.editor.${target}`; }
   cache(): void {
     if (this.locked || this.notFound) return;
     try { sessionStorage.setItem(this.draftKey, JSON.stringify({ model: this.model, originalVersion: this.originalVersion, sourceRevision: this.sourceRevision, step: this.step, questionEditor: this.questionEditor, editingIndex: this.editingIndex })); }
@@ -93,12 +108,12 @@ export class SurveyEditorComponent {
     if (step === 2 && !this.locked && (!this.model.questions.length || this.questionEditor)) { this.error = this.questionEditor ? '請先加入或取消目前正在編輯的題目。' : '至少加入一道題目後，才能預覽發布。'; return; }
     this.step = step; this.cache(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  newQuestion(type: QuestionType = 'single'): void { if (this.locked || this.questionEditor) return; if (this.model.questions.length >= 100) { this.error = '每份問卷最多 100 題，請先移除不需要的題目。'; return; } this.editingIndex = null; this.questionEditor = { id: crypto.randomUUID(), title: '', type, required: true, options: [this.newOption(), this.newOption()] }; this.error = ''; this.cache(); }
+  newQuestion(type: QuestionType = 'single'): void { if (this.locked || this.questionEditor) return; if (this.model.questions.length >= 100) { this.error = '每份問卷最多 100 題，請先移除不需要的題目。'; return; } this.editingIndex = null; this.questionEditor = { id: crypto.randomUUID(), title: '', type, required: true, options: [this.newOption(), this.newOption()] }; this.error = ''; this.cache(); this.focusAfterRender('#question-title'); }
   newOption(): { id: string; label: string } { return { id: crypto.randomUUID(), label: '' }; }
   addOption(): void { if (this.questionEditor && this.questionEditor.options.length < 20) { this.questionEditor.options.push(this.newOption()); this.cache(); } }
   removeOption(index: number): void { if (this.questionEditor && this.questionEditor.options.length > 2) { this.questionEditor.options.splice(index, 1); this.cache(); } }
-  editQuestion(index: number): void { if (this.locked || this.questionEditor) return; this.editingIndex = index; this.questionEditor = structuredClone(this.model.questions[index]); if (!this.questionEditor.options.length) this.questionEditor.options = [this.newOption(), this.newOption()]; this.error = ''; this.cache(); }
-  cancelQuestion(): void { this.questionEditor = null; this.editingIndex = null; this.error = ''; this.cache(); }
+  editQuestion(index: number): void { if (this.locked || this.questionEditor) return; this.editingIndex = index; this.questionEditor = structuredClone(this.model.questions[index]); if (!this.questionEditor.options.length) this.questionEditor.options = [this.newOption(), this.newOption()]; this.error = ''; this.cache(); this.focusAfterRender('#question-title'); }
+  cancelQuestion(): void { this.questionEditor = null; this.editingIndex = null; this.error = ''; this.cache(); this.focusAfterRender('#add-question'); }
   commitQuestion(): void {
     const q = this.questionEditor; if (!q || this.locked) return;
     if (!q.title.trim()) { this.error = '請填寫題目內容。'; return; }
@@ -108,7 +123,7 @@ export class SurveyEditorComponent {
     if (q.type !== 'text' && (q.options.some(o => !o.label.trim()) || new Set(q.options.map(o => o.label.trim())).size !== q.options.length)) { this.error = '選項不能空白或重複。'; return; }
     const saved = structuredClone(q); saved.title = saved.title.trim(); saved.options = saved.type === 'text' ? [] : saved.options.map(o => ({ ...o, label: o.label.trim() }));
     if (this.editingIndex === null) this.model.questions.push(saved); else this.model.questions[this.editingIndex] = saved;
-    this.questionEditor = null; this.editingIndex = null; this.error = ''; this.cache();
+    this.questionEditor = null; this.editingIndex = null; this.error = ''; this.cache(); this.focusAfterRender('#add-question');
   }
   async removeQuestion(index: number): Promise<void> {
     if (this.locked || this.questionEditor || !await this.ui.ask('移除這道題目？', '只會從目前的編輯草稿移除，儲存問卷後才會正式生效。', '移除題目', true)) return;
@@ -130,12 +145,12 @@ export class SurveyEditorComponent {
     this.error = this.metadataError(); if (this.error || !this.model.questions.length) { this.error ||= '請先加入至少一道題目。'; return; }
     if (!await this.ui.ask(published ? '儲存並發布問卷？' : '儲存為草稿？', published ? '發布後會顯示在前台；開始日期到達後，問卷將無法編輯。' : '草稿只會顯示在管理工作台，不會顯示於前台。', published ? '儲存並發布' : '儲存草稿')) return;
     this.saving = true;
-    try { await this.store.saveSurvey({ ...this.model, published }, this.originalVersion); try { sessionStorage.removeItem(this.draftKey); } catch { /* 已完成正式儲存 */ } await this.router.navigate(['/admin']); this.ui.toast(published ? '問卷已發布，前台可以看到這份問卷。' : '問卷已儲存為草稿。'); }
+    try { await (this.owner?this.store.saveOwnSurvey({...this.model,published},this.originalVersion):this.store.saveSurvey({ ...this.model, published }, this.originalVersion)); try { sessionStorage.removeItem(this.draftKey); } catch { /* 已完成正式儲存 */ } await this.router.navigate([this.listRoute]); this.ui.toast(published ? this.owner&&this.model.unlisted?'問卷已發布，請從我的問卷取得填寫連結。':'問卷已發布，前台可以看到這份問卷。' : '問卷已儲存為草稿。'); }
     catch (e) { this.error = (e as Error).message; this.saving = false; }
   }
   async cancel(): Promise<void> {
-    if (this.locked) { void this.router.navigate(['/admin']); return; }
+    if (this.locked) { void this.router.navigate([this.listRoute]); return; }
     if (!await this.ui.ask('放棄這次編輯？', '此分頁中尚未儲存的變更會清除，原本已儲存的問卷不受影響。', '放棄編輯')) return;
-    try { sessionStorage.removeItem(this.draftKey); } catch { /* 返回列表仍可操作 */ } void this.router.navigate(['/admin']);
+    try { sessionStorage.removeItem(this.draftKey); } catch { /* 返回列表仍可操作 */ } void this.router.navigate([this.listRoute]);
   }
 }

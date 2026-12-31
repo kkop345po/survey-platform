@@ -7,9 +7,10 @@ describe('Statistics CSV export',()=>{
     {id:'2',title:'複選',type:'multiple',required:true,options:[{id:'21',label:'教材'},{id:'22',label:'實作'}]},
     {id:'3',title:'文字',type:'text',required:false,options:[]}]};
   const stats:QuizStatisticsDto={quizId:1,submissionCount:4,questions:[{questionId:1,answeredCount:4,options:[{optionId:11,selectCount:3},{optionId:12,selectCount:1}],textAnswers:[]},{questionId:2,answeredCount:2,options:[{optionId:21,selectCount:2},{optionId:22,selectCount:1}],textAnswers:[]},{questionId:3,answeredCount:1,options:[],textAnswers:['多寫一點\n第二行']}]};
-  it('uses answered respondents as the multi-choice denominator and includes text answers',()=>{
+  it('uses all option selections as the denominator and includes text answers',()=>{
     const csv=statisticsCsv(survey,stats);
-    expect(csv).toContain('"2","複選","複選題","教材","2","100","2","2"');
+    expect(csv).toContain('"2","複選","複選題","教材","2","66.7","2","2"');
+    expect(csv).toContain('"2","複選","複選題","實作","1","33.3","2","2"');
     expect(csv).toContain('"1","單選","單選題","滿意","3","75","4","0"');
     expect(csv).toContain('"多寫一點\n第二行"');
   });

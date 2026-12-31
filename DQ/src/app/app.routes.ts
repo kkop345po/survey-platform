@@ -1,7 +1,11 @@
 import { Routes } from '@angular/router';
-import { surveyDetailResolver, adminSurveyDetailResolver, surveyStatisticsResolver } from './core/survey-resolvers';
+import { surveyDetailResolver, adminSurveyDetailResolver, surveyStatisticsResolver, ownerSurveyResolver, ownerStatisticsResolver } from './core/survey-resolvers';
 import { adminGuard,publicGuard,memberGuard } from './core/admin-guard';
 export const routes: Routes = [
+  {path:'member/quizzes',canActivate:[memberGuard],title:'我的問卷｜問卷平台',loadComponent:()=>import('./pages/member/member-quizzes.component').then(m=>m.MemberQuizzesComponent)},
+  {path:'member/quizzes/:id/results',canActivate:[memberGuard],resolve:{loaded:ownerStatisticsResolver},data:{owner:true},title:'我的問卷統計｜問卷平台',loadComponent:()=>import('./pages/survey-results/survey-results.component').then(m=>m.SurveyResultsComponent)},
+  {path:'member/quizzes/new',canActivate:[memberGuard],data:{owner:true},title:'建立我的問卷｜問卷平台',loadComponent:()=>import('./pages/survey-editor/survey-editor.component').then(m=>m.SurveyEditorComponent)},
+  {path:'member/quizzes/:id/edit',canActivate:[memberGuard],resolve:{loaded:ownerSurveyResolver},data:{owner:true},title:'編輯我的問卷｜問卷平台',loadComponent:()=>import('./pages/survey-editor/survey-editor.component').then(m=>m.SurveyEditorComponent)},
   {path:'member/login',title:'會員登入｜問卷平台',loadComponent:()=>import('./pages/member/member-auth.component').then(m=>m.MemberAuthComponent)},
   {path:'member/register',title:'會員註冊｜問卷平台',data:{register:true},loadComponent:()=>import('./pages/member/member-auth.component').then(m=>m.MemberAuthComponent)},
   {path:'member/profile',canActivate:[memberGuard],title:'會員資料｜問卷平台',loadComponent:()=>import('./pages/member/member-profile.component').then(m=>m.MemberProfileComponent)},

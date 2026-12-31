@@ -50,12 +50,12 @@ export class SurveyStore {
     try { localStorage.setItem(SOURCE_KEY, source); } catch { this.warning.set('無法記住資料來源選擇，重新開啟時會使用 MySQL。'); }
     await this.initialize();
   }
-  async ensureSurvey(id: number,admin = false): Promise<boolean> {
+  async ensureSurvey(id: number,admin = false,accessToken?:string): Promise<boolean> {
     if (!this.isServer) return !!this.survey(id);
     const generation = this.sourceGeneration;
     this.error.set('');
     try {
-      const detail = await this.api.detail(id,admin); if (generation !== this.sourceGeneration || !this.isServer) return false; const previous = this.survey(id);
+      const detail = await this.api.detail(id,admin,accessToken); if (generation !== this.sourceGeneration || !this.isServer) return false; const previous = this.survey(id);
       this.state.update(db => ({ ...db, surveys: [...db.surveys.filter(s => s.id !== id), { ...detail, responseCount: previous?.responseCount ?? 0 }] }));
       return true;
     } catch (error) {
@@ -65,10 +65,15 @@ export class SurveyStore {
       return false;
     }
   }
-  async ensureStatistics(id: number): Promise<boolean> {
+  async ensureOwnSurvey(id:number):Promise<boolean>{
+    try{const saved=await this.api.ownDetail(id);this.state.update(db=>({...db,surveys:[saved,...db.surveys.filter(s=>s.id!==id)]}));return true;}
+    catch(error){this.error.set(queryError(error));this.state.update(db=>({...db,surveys:db.surveys.filter(s=>s.id!==id)}));return false;}
+  }
+  async saveOwnSurvey(input:Survey,version:string|null):Promise<Survey>{try{return await this.api.ownSave(input,version);}catch(error){throw writeError(error);}}
+  async ensureStatistics(id: number,mode:'public'|'admin'|'owner'='public'): Promise<boolean> {
     if (!this.isServer) return this.canViewResults(id);
     const generation = this.sourceGeneration;
-    try { const value = await this.api.statistics(id); if (generation !== this.sourceGeneration || !this.isServer) return false; this.aggregates.update(all => ({ ...all, [id]: value })); return true; }
+    try { const value = await this.api.statistics(id,mode); if (generation !== this.sourceGeneration || !this.isServer) return false; this.aggregates.update(all => ({ ...all, [id]: value })); return true; }
     catch (error) { if (generation !== this.sourceGeneration || !this.isServer) return false; this.aggregates.update(all => { const copy = { ...all }; delete copy[id]; return copy; }); this.error.set(queryError(error)); return false; }
   }
   statistics(id: number): QuizStatisticsDto | undefined { return this.aggregates()[id]; }
@@ -101,7 +106,7 @@ export class SurveyStore {
   refresh(): void { if (this.isServer) { void this.initialize(); } else this.state.set(this.load()); }
   survey(id: number): Survey | undefined { return this.db().surveys.find(s => s.id === id); }
   responses(id: number): SurveyResponse[] { return this.db().responses.filter(r => r.surveyId === id).sort((a, b) => b.id - a.id); }
-  canViewResults(id: number): boolean { const survey = this.survey(id); return !!survey && resultsAvailable(survey); }
+  canViewResults(id: number): boolean { const survey = this.survey(id); return !!survey && !survey.unlisted && resultsAvailable(survey); }
   duplicate(id: number, email: string): boolean { return this.responses(id).some(r => r.respondent.email.trim().toLowerCase() === email.trim().toLowerCase()); }
 
   private async writeLock<T>(action: () => T): Promise<T> {

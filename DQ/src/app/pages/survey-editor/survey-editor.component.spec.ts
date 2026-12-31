@@ -10,13 +10,13 @@ describe('Question editor draft safety', () => {
   const key = 'dq.editor.new';
   const question = (id: string): Question => ({ id, title: '選擇題', type: 'single', required: true,
     options: [{ id: id + '-1', label: '甲' }, { id: id + '-2', label: '乙' }] });
-  const create = () => TestBed.runInInjectionContext(() => new SurveyEditorComponent());
+  const create = () => TestBed.createComponent(SurveyEditorComponent).componentInstance;
   beforeEach(() => {
     sessionStorage.removeItem(key);
-    TestBed.configureTestingModule({providers: [provideRouter([]),
+    TestBed.configureTestingModule({imports:[SurveyEditorComponent],providers: [provideRouter([]),
       {provide: ActivatedRoute, useValue: {paramMap: of(convertToParamMap({})), snapshot: {data: {}}}},
       {provide: SurveyStore, useValue: {isServer: false, survey: () => undefined}},
-      {provide: Feedback, useValue: {ask: jasmine.createSpy().and.resolveTo(true)}}]});
+      {provide: Feedback, useValue: {ask: jasmine.createSpy().and.resolveTo(true)}}]}).overrideComponent(SurveyEditorComponent,{set:{template:'',imports:[]}});
   });
   afterEach(() => sessionStorage.removeItem(key));
   it('restores unfinished question edits without mutating the committed question', () => {

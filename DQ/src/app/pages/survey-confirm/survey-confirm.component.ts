@@ -10,6 +10,7 @@ export class SurveyConfirmComponent {
   readonly store = inject(SurveyStore); readonly ui = inject(Feedback); readonly router = inject(Router);
   id = 0; draft: FillDraft | null = null; error = ''; busy = false;
   constructor() { inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params => { this.id = Number(params.get('id')); this.draft = this.store.draft(this.id); this.error = '';if(this.draft&&this.store.isServer&&this.store.member.profile())void this.store.member.checkParticipation([this.id],true); }); }
+  get confirmationUrl():string{return '/surveys/'+this.id+'/confirm'+location.search;}
   get survey(): Survey | undefined { const s = this.store.survey(this.id); return s?.published ? s : undefined; }
   get blocked(): string {
     const s = this.survey; if (!s || statusOf(s) !== '進行中') return '問卷不存在或目前不開放填寫。';
@@ -18,7 +19,7 @@ export class SurveyConfirmComponent {
     if (this.draft.version !== s.updatedAt) return '問卷內容已更新，請回到填寫頁重新確認。';
     return validateAnswers(s, this.draft.respondent, this.draft.answers);
   }
-  async edit(): Promise<void> { if (await this.ui.ask('返回修改內容？', '剛才填寫的內容會完整保留。', '返回修改')) void this.router.navigate(['/surveys', this.id, 'fill']); }
+  async edit(): Promise<void> { if (await this.ui.ask('返回修改內容？', '剛才填寫的內容會完整保留。', '返回修改')) void this.router.navigate(['/surveys', this.id, 'fill'],{queryParamsHandling:'preserve'}); }
   async submit(): Promise<void> {
     if (this.busy || this.blocked || !this.draft) return;
     if (!await this.ui.ask('確認送出這份問卷？', '送出後將無法修改，同一個 Email 也不能再次填寫這份問卷。', '送出問卷')) return;

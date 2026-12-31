@@ -47,3 +47,25 @@
 - Angular production build 成功。瀏覽器寫入只發生在獨立 context 的 demo 儲存，不修改 MySQL 資料；本輪沒有部署上線或把 CI 佇列當作測試通過。
 
 探索元件原先未掛載的舊版樣式已改為本輪使用的局部樣式，避免重新啟用過去的字型／顏色設定。測試截圖、log 與瀏覽器示範資料不提交公開倉庫。
+
+## 管理、會員與共用互動回饋
+
+- 管理列表在600px以下改成卡片；保留不可刪除狀態與原因，顯示選取數、取消選取，優先列出編輯／檢視操作。
+- 題目編輯沿用原本三步驟，清楚提示目前步驟與暫存；新增／編輯聚焦題目，完成或取消回到新增按鈕，錯誤可聚焦摘要並連回欄位。
+- 會員資料按基本資料與選填密碼分組；錯誤提示附在欄位旁，取消可恢復。填寫紀錄在手機改卡片，保留搜尋與空結果恢復。
+- 共用按鈕維持霧藍、12px圓角；hover加強邊框與陰影、active微幅回壓，disabled不浮起，鍵盤保留外框，reduced-motion取消移動。Material日曆保留原生互動。
+- 統計改為「選項次數／本題全部選取次數」；畫面依使用者要求不顯示公式說明，CSV使用同一計算函式。
+- 新註冊／新密碼拒絕中文與全形，錯誤時保留輸入以便修正；既有密碼不變更。
+
+### 實際程式檢查位置
+
+- `DQ/src/styles/_interactions.scss:3`：集中互動陰影與動畫，明列transition屬性。
+- `DQ/src/styles/_interactions.scss:26`：尊重reduced-motion。
+- `DQ/src/app/pages/admin-list/admin-list.component.html`：原生checkbox、可見刪除原因、手機操作與桌面共用同一actions範本。
+- `DQ/src/app/pages/survey-editor/survey-editor.component.ts:30`：渲染後焦點返回；對應瀏覽器鍵盤測試。
+- `DQ/src/app/pages/member/member-profile.component.html:3`：目前會員頁導覽、aria-busy、可聚焦錯誤摘要。
+- `DQ/src/app/pages/member/member-quizzes.component.ts`：公開／連結發布、草稿、分享fallback、loading／error／empty及行動版。
+
+本輪後端58項、前端57項單元測試；瀏覽器示範流程45項、會員與管理介面31項（會員API使用明確的虛構攔截回應）、可用性19項、按鈕互動6項、真實MySQL會員自建21項、唯讀選項比例比對7項通過。新功能測試只清理當次建立的隨機標記紀錄。舊題目邏輯單元測試改成實際ComponentFixture，以提供新增的ElementRef與渲染環境；沒有刪除原有草稿安全測試。
+
+驗證期間曾發現公開統計路由誤掛會員resolver，回歸後已限制每個路由只執行對應resolver；公開、管理與私人統計分別使用各自授權端點。這是本機建置與測試結果，不代表已公開部署，也不宣稱完整WCAG認證。

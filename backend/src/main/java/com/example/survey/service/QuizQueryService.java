@@ -24,11 +24,12 @@ public class QuizQueryService {
     private final QuizSubmissionRepository submissions;
     private final QuizAnswerDetailRepository answers;
     private final Clock clock;
+    private final MemberQuizRepository memberQuizzes;
 
     public QuizQueryService(QuizRepository quizzes, QuestionRepository questions, QuestionOptionRepository options,
-            QuizSubmissionRepository submissions, QuizAnswerDetailRepository answers, Clock clock) {
+            QuizSubmissionRepository submissions, QuizAnswerDetailRepository answers, Clock clock,MemberQuizRepository memberQuizzes) {
         this.quizzes = quizzes; this.questions = questions; this.options = options;
-        this.submissions = submissions; this.answers = answers; this.clock = clock;
+        this.submissions = submissions; this.answers = answers; this.clock = clock;this.memberQuizzes=memberQuizzes;
     }
 
     public PageResult<Summary> search(String keyword, LocalDate startDate, LocalDate endDate, int page, int size) {
@@ -41,7 +42,12 @@ public class QuizQueryService {
         String escaped = keyword.trim().toLowerCase(Locale.ROOT).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         var result = quizzes.findAll((root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
-            if (!admin) conditions.add(cb.isTrue(root.get("published")));
+            if (!admin) {
+                conditions.add(cb.isTrue(root.get("published")));
+                var hidden=query.subquery(Long.class);var access=hidden.from(MemberQuiz.class);
+                hidden.select(access.get("quizId")).where(cb.equal(access.get("quizId"),root.get("id")),cb.equal(access.get("visibility"),"UNLISTED"));
+                conditions.add(cb.not(cb.exists(hidden)));
+            }
             if (!escaped.isEmpty()) conditions.add(cb.like(cb.lower(root.get("title")), "%" + escaped + "%", '\\'));
             if (startDate != null) conditions.add(cb.greaterThanOrEqualTo(root.get("startDate"), startDate));
             if (endDate != null) conditions.add(cb.lessThanOrEqualTo(root.get("endDate"), endDate));
@@ -62,8 +68,9 @@ public class QuizQueryService {
         return new Detail(quiz.getId(), quiz.getTitle(), quiz.getDescription(), quiz.getStartDate(), quiz.getEndDate(), quiz.isPublished(), quiz.getVersion(), quiz.getUpdatedAt(), status(quiz), questionViews(id));
     }
 
-    public Statistics statistics(Long id) {
-        Quiz quiz = publishedQuiz(id);
+    public Statistics statistics(Long id) {return statistics(id,false);}
+    public Statistics statistics(Long id,boolean privileged) {
+        Quiz quiz = privileged ? quizzes.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷。")) : publishedQuiz(id);
         if ("尚未開始".equals(status(quiz))) throw new ResponseStatusException(HttpStatus.CONFLICT, "問卷尚未開始，統計尚未開放。");
         Map<Long, Long> answered = answers.countAnswered(id).stream().collect(Collectors.toMap(QuizAnswerDetailRepository.AnsweredCount::getQuestionId, QuizAnswerDetailRepository.AnsweredCount::getTotal));
         Map<Long, Map<Long, Long>> selected = new HashMap<>();
@@ -80,7 +87,18 @@ public class QuizQueryService {
         return rows.stream().map(q -> new QuestionView(q.getId(), q.getQuestionNo(), q.getTitle(), q.getType().name(), q.isRequired(), grouped.getOrDefault(q.getId(), List.of()).stream().map(o -> new OptionView(o.getId(), o.getOptionNo(), o.getOptionText())).toList())).toList();
     }
 
+    public void requireAccess(Long id,String token){
+        if(id==null||id<=0)badRequest("問卷編號必須是正整數。");
+        var access=memberQuizzes.findById(id);
+        if(access.isPresent()&&"UNLISTED".equals(access.get().getVisibility())&&!access.get().getShareToken().equals(token))throw new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷，或問卷尚未發布。");
+    }
+    public Detail sharedDetail(Long id,String token){
+        requireAccess(id,token);
+        quizzes.findByIdAndPublishedTrue(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷，或問卷尚未發布。"));
+        return detail(id,true);
+    }
     private Quiz publishedQuiz(Long id) {
+        requireAccess(id,null);
         if (id == null || id <= 0) badRequest("問卷編號必須是正整數。");
         return quizzes.findByIdAndPublishedTrue(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "找不到這份問卷，或問卷尚未發布。"));
     }

@@ -86,9 +86,10 @@ public class QuizWriteService {
     public Receipt submit(Long id,Submission input) {
         return submit(id,input,null);
     }
-    public Receipt submit(Long id,Submission input,Long memberId) {
+    public Receipt submit(Long id,Submission input,Long memberId) {return submit(id,input,memberId,null);}
+    public Receipt submit(Long id,Submission input,Long memberId,String access) {
         // 與編輯／發布鎖同一份主檔；防止內容變更與併發重複送出。
-        Quiz quiz=locked(id);LocalDate today=LocalDate.now(clock);
+        Quiz quiz=locked(id);query.requireAccess(id,access);LocalDate today=LocalDate.now(clock);
         if (!quiz.isPublished()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"找不到這份問卷。");
         if (today.isBefore(quiz.getStartDate()) || today.isAfter(quiz.getEndDate())) conflict("這份問卷目前不開放填寫。");
         version(quiz,input.version());

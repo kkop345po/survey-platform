@@ -7,7 +7,7 @@ export class ListState {
   searchName = ''; startDate = ''; endDate = ''; statusFilter = ''; page = 1; pageSize = 10;
   dateNotice='';
   protected admin = false;
-  get all(): Survey[] { return this.store.db().surveys.filter(s => this.admin || s.published).sort((a, b) => b.id - a.id); }
+  get all(): Survey[] { return this.store.db().surveys.filter(s => this.admin || (s.published && !s.unlisted)).sort((a, b) => b.id - a.id); }
   get dateError(): string { return this.startDate && this.endDate && this.startDate > this.endDate ? '開始日期不可晚於結束日期。' : ''; }
   get filtered(): Survey[] { if (this.dateError) return []; const keyword = this.searchName.trim().toLowerCase(); return this.all.filter(s => s.name.toLowerCase().includes(keyword) && (!this.startDate || s.startDate >= this.startDate) && (!this.endDate || s.endDate <= this.endDate) && (!this.statusFilter || statusOf(s) === this.statusFilter)); }
   get rows(): Survey[] { return this.filtered.slice((this.page - 1) * this.pageSize, this.page * this.pageSize); }

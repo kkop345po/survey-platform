@@ -17,7 +17,7 @@ try{
   await page.setViewportSize({width,height:1000});
   for(const [name,path] of routes){
    await page.goto(base+path);await page.locator('.container').waitFor();
-   if(name==='home'&&width<=600)await page.locator('.mobile-survey-card').first().waitFor();else if(name==='admin'||name==='home'||name==='responses')await page.locator('tbody tr').first().waitFor();
+   if((name==='home'||name==='admin')&&width<=600)await page.locator(name==='home'?'.mobile-survey-card':'.admin-mobile-survey').first().waitFor();else if(name==='admin'||name==='home'||name==='responses')await page.locator('tbody tr').first().waitFor();
    if(name==='statistics')await page.locator('.pie').first().waitFor();
    if(name==='detail')await page.locator('.respondent-summary').waitFor();
    if(name==='editor')await page.locator('#survey-title').waitFor();
